@@ -1,5 +1,6 @@
 # The game and anything derived from it must never be committed.
 game/
+BLUR/
 re/dump/
 port/vendor/
 *.exe
