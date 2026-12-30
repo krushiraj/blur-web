@@ -336,7 +336,7 @@ def resolve_crt(game_dir, crt_arg=None, force=False):
                 return True
             result["warnings"].append(f"Found msvcr90.dll at {path} but its version does not match the expected one; skipped.")
             return False
-        if name.endswith(".exe"):
+        if name == "vcredist_x86.exe":
             result.update({"effectivePath": str(path.resolve()), "source": source, "kind": "redist", "hashMatches": None})
             return True
         result["error"] = "Choose msvcr90.dll or vcredist_x86.exe."
@@ -348,7 +348,7 @@ def resolve_crt(game_dir, crt_arg=None, force=False):
             result["error"] = "The selected runtime file does not exist."
             return result
         name = p.name.lower()
-        if name != "msvcr90.dll" and not name.endswith(".exe"):
+        if name not in ("msvcr90.dll", "vcredist_x86.exe"):
             result["error"] = "Choose msvcr90.dll or vcredist_x86.exe."
             return result
         if consider(p, "user"):

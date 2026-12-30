@@ -83,6 +83,12 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(res["kind"], "redist")
         self.assertEqual(res["effectivePath"], str(redist.resolve()))
 
+    def test_crt_rejects_other_exe(self):
+        game, exe = self._make_game()
+        res = config.validate_game(str(game), crt_path=str(exe), force=True)
+        self.assertFalse(res["ok"])
+        self.assertIn("Choose msvcr90.dll or vcredist_x86.exe.", res["blocking"])
+
     def test_space_in_path(self):
         game = self.root / "My Games Folder" / "Blur Install"
         (game / "cache").mkdir(parents=True)
