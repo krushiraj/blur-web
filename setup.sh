@@ -191,10 +191,10 @@ if [ -f "$CRT_OUT" ] && [ "$(sha256 "$CRT_OUT")" = "$CRT_SHA256" ]; then
   note "already in place: port/vendor/msvcr90.dll"
 else
   rm -f "$CRT_OUT"
-  CANDS=""
-  [ -n "$CRT_ARG" ] && CANDS="$CRT_ARG"
-  CANDS="$CANDS $GAME_DIR/msvcr90.dll $GAME_DIR/../msvcr90.dll"
-  for c in $CANDS; do
+  CANDS=()
+  [ -n "$CRT_ARG" ] && CANDS+=("$CRT_ARG")
+  CANDS+=("$GAME_DIR/msvcr90.dll" "$GAME_DIR/../msvcr90.dll")
+  for c in "${CANDS[@]}"; do
     [ -f "$c" ] || continue
     case "$(basename "$c" | tr 'A-Z' 'a-z')" in
       msvcr90.dll) if [ "$(sha256 "$c")" = "$CRT_SHA256" ] || [ "$FORCE" = 1 ]; then cp "$c" "$CRT_OUT"; break; else note "$c is a different version of msvcr90.dll; skipped"; fi;;
@@ -202,9 +202,10 @@ else
     esac
   done
   if [ ! -f "$CRT_OUT" ]; then
-    for c in $(find "$GAME_DIR" -maxdepth 3 -iname 'vcredist_x86.exe' -type f 2>/dev/null | head -n 3); do
-      extract_crt_from_redist "$c" && break
-    done
+    while IFS= read -r c; do
+      [ -n "$c" ] || continue
+      if extract_crt_from_redist "$c"; then break; fi
+    done <<< "$(find "$GAME_DIR" -maxdepth 3 -iname 'vcredist_x86.exe' -type f 2>/dev/null | head -n 3)"
   fi
   [ -f "$CRT_OUT" ] || die "msvcr90.dll (9.0.21022.8, x86) not found.
     The game links against Microsoft's Visual C++ 2008 runtime, which is not part of this repository.

@@ -1,0 +1,4 @@
+#!/bin/sh
+HERE="$(cd "$(dirname "$0")" && pwd)"
+TOOLS_LAUNCHER="$(cd "$HERE/../../.." && pwd)"
+exec "$TOOLS_LAUNCHER/launch.sh" --open

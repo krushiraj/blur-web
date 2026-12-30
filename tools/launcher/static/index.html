@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blur Launcher</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="bg-glow bg-glow-a"></div>
+    <div class="bg-glow bg-glow-b"></div>
+    <div class="bg-stripes"></div>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand" role="button" tabindex="0" id="brandHome" title="Back to menu">
+        <div class="brand-kicker">BIZARRE CREATIONS ENERGY / FAN-MADE LAUNCHER</div>
+        <div class="brand-title">
+          <span class="brand-blur">BLUR</span>
+          <span class="brand-sep">//</span>
+          <span class="brand-sub">WEB LAUNCHER</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="pill" id="pillOs">LOCAL</div>
+        <div class="pill pill-status" id="pillStatus">CHECKING</div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="screen" id="screen-home">
+        <div class="screen-head">
+          <div>
+            <div class="eyebrow">MAIN MENU</div>
+            <h1 class="screen-title">READY WHEN YOU ARE</h1>
+            <p class="screen-copy">Set up your own copy of Blur, build the web runtime, and launch it without touching the terminal.</p>
+          </div>
+        </div>
+
+        <div class="home-grid">
+          <nav class="menu" aria-label="Main menu">
+            <button class="menu-item is-selected" data-action="play" data-index="0">
+              <span class="menu-num">01</span>
+              <span class="menu-body">
+                <span class="menu-title">PLAY BLUR</span>
+                <span class="menu-sub" id="menuPlaySub">Start the game in your browser</span>
+              </span>
+              <span class="menu-arrow" aria-hidden="true">▸</span>
+            </button>
+            <button class="menu-item" data-action="setup" data-index="1">
+              <span class="menu-num">02</span>
+              <span class="menu-body">
+                <span class="menu-title">SETUP / REBUILD</span>
+                <span class="menu-sub">Choose your game files and install</span>
+              </span>
+              <span class="menu-arrow" aria-hidden="true">▸</span>
+            </button>
+            <button class="menu-item" data-action="settings" data-index="2">
+              <span class="menu-num">03</span>
+              <span class="menu-body">
+                <span class="menu-title">SETTINGS</span>
+                <span class="menu-sub">Player name, renderer, LAN and launch options</span>
+              </span>
+              <span class="menu-arrow" aria-hidden="true">▸</span>
+            </button>
+            <button class="menu-item" data-action="logs" data-index="3">
+              <span class="menu-num">04</span>
+              <span class="menu-body">
+                <span class="menu-title">LOGS</span>
+                <span class="menu-sub">See setup and game output</span>
+              </span>
+              <span class="menu-arrow" aria-hidden="true">▸</span>
+            </button>
+            <button class="menu-item" data-action="quit" data-index="4">
+              <span class="menu-num">05</span>
+              <span class="menu-body">
+                <span class="menu-title">QUIT LAUNCHER</span>
+                <span class="menu-sub">Stop launcher services and close</span>
+              </span>
+              <span class="menu-arrow" aria-hidden="true">▸</span>
+            </button>
+          </nav>
+
+          <div class="status-stack">
+            <div class="panel panel-accent">
+              <div class="panel-head">
+                <div class="panel-kicker">STATUS</div>
+                <h2 class="panel-title">GARAGE CHECK</h2>
+              </div>
+              <div class="status-rows">
+                <div class="status-row">
+                  <span class="status-label">Game files</span>
+                  <span class="status-value" id="statusGame">Not selected</span>
+                </div>
+                <div class="status-row">
+                  <span class="status-label">Runtime</span>
+                  <span class="status-value" id="statusRuntime">Not built</span>
+                </div>
+                <div class="status-row">
+                  <span class="status-label">WebGPU pack</span>
+                  <span class="status-value" id="statusWebGPU">Missing</span>
+                </div>
+                <div class="status-row">
+                  <span class="status-label">Shader cache</span>
+                  <span class="status-value" id="statusShaders">Optional</span>
+                </div>
+              </div>
+              <div id="homeWarnings" class="warnings"></div>
+              <div class="panel-actions" id="homeActions">
+                <button class="btn btn-ghost" id="btnBuildWgsl" hidden>Build WebGPU pack</button>
+                <button class="btn btn-ghost" id="btnBuildShaders" hidden>Build shader cache</button>
+              </div>
+            </div>
+
+            <div class="panel panel-note">
+              <div class="panel-kicker">NOTE</div>
+              <p class="note-text">Bring your own Blur PC copy. This launcher does not download or include any game files.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-setup" hidden>
+        <div class="screen-head screen-head-row">
+          <div>
+            <div class="eyebrow">SETUP / INSTALL</div>
+            <h1 class="screen-title">BUILD YOUR RIDE</h1>
+            <p class="screen-copy">Point to your Blur install folder. The launcher stores the path locally and runs the existing setup scripts for you.</p>
+          </div>
+          <button class="btn btn-ghost" id="btnSetupBack">Back</button>
+        </div>
+
+        <div class="setup-grid">
+          <div class="panel panel-accent">
+            <div class="panel-head">
+              <div class="panel-kicker">01</div>
+              <h2 class="panel-title">GAME FILES</h2>
+            </div>
+
+            <label class="field-label" for="gamePathInput">Blur folder or Blur.exe</label>
+            <div class="field-row">
+              <input id="gamePathInput" class="input" type="text" spellcheck="false" placeholder="/path/to/Blur">
+              <button class="btn btn-ghost" id="btnBrowseGame">Browse…</button>
+            </div>
+            <p class="field-help">Folder containing Blur.exe (your retail PC copy). The launcher only reads it locally.</p>
+
+            <div id="gameValidation" class="validation-card">
+              <div class="validation-title">No game selected yet</div>
+              <div class="validation-body">Choose the folder that contains Blur.exe.</div>
+            </div>
+
+            <div class="crt-block" id="crtBlock">
+              <label class="field-label" for="crtPathInput">VC++ 2008 runtime (msvcr90.dll or vcredist_x86.exe)</label>
+              <div class="field-row">
+                <input id="crtPathInput" class="input" type="text" spellcheck="false" placeholder="Auto-detect from game folder">
+                <button class="btn btn-ghost" id="btnBrowseCrt">Browse…</button>
+              </div>
+              <p class="field-help">Not included. Put msvcr90.dll or vcredist_x86.exe in your Blur folder, or choose it here. Expected DLL version: 9.0.21022.8 (x86).</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-kicker">02</div>
+              <h2 class="panel-title">BUILD OPTIONS</h2>
+            </div>
+
+            <div class="option-list">
+              <label class="option">
+                <input type="checkbox" id="optWebgpu">
+                <span class="option-text">
+                  <span class="option-title">Build WebGPU shader pack</span>
+                  <span class="option-sub">Recommended. Needed for WebGPU; also builds the WebGL2 shader cache. First time may install extra build tools.</span>
+                </span>
+              </label>
+              <label class="option">
+                <input type="checkbox" id="optShaders">
+                <span class="option-text">
+                  <span class="option-title">Build WebGL2 shader cache</span>
+                  <span class="option-sub">Optional. Reduces first-use shader hitches on WebGL2. Included automatically when WebGPU pack is selected.</span>
+                </span>
+              </label>
+              <label class="option">
+                <input type="checkbox" id="optInstallDeps">
+                <span class="option-text">
+                  <span class="option-title">Install missing build packages automatically</span>
+                  <span class="option-sub">Uses Homebrew on macOS. If off, setup uses --skip-deps and fails if packages are missing.</span>
+                </span>
+              </label>
+            </div>
+
+            <details class="advanced">
+              <summary>Advanced options</summary>
+              <div class="advanced-body">
+                <label class="option">
+                  <input type="checkbox" id="optInterpOnly">
+                  <span class="option-text">
+                    <span class="option-title">Interpreter only</span>
+                    <span class="option-sub">Fast setup, but gameplay is a slideshow. Useful for checking files.</span>
+                  </span>
+                </label>
+                <label class="option">
+                  <input type="checkbox" id="optForce">
+                  <span class="option-text">
+                    <span class="option-title">Allow unsupported game/runtime version (--force)</span>
+                    <span class="option-sub danger-text">Use only if you know what you are doing. Unsupported builds may fail or behave badly.</span>
+                  </span>
+                </label>
+                <label class="field-label" for="optJobs">Parallel jobs (optional)</label>
+                <input id="optJobs" class="input input-small" type="number" min="1" max="256" placeholder="Auto">
+                <p class="field-help">Leave blank to use the default CPU count.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="panel setup-footer">
+          <div>
+            <div class="panel-kicker">03</div>
+            <div class="setup-summary" id="setupSummary">Select a game folder to continue.</div>
+            <div class="setup-note">First setup can take minutes to tens of minutes depending on your CPU. Completed stages are skipped if you run it again.</div>
+            <div id="setupActionError" class="inline-error" aria-live="polite"></div>
+          </div>
+          <div class="setup-actions">
+            <button class="btn btn-primary" id="btnStartSetup">INSTALL BLUR-WEB</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-progress" hidden>
+        <div class="screen-head screen-head-row">
+          <div>
+            <div class="eyebrow" id="progressEyebrow">BUILDING</div>
+            <h1 class="screen-title" id="progressTitle">INSTALLING BLUR-WEB</h1>
+            <p class="screen-copy" id="progressCopy">The launcher is running the setup scripts. You can keep this window open.</p>
+          </div>
+          <div class="progress-meta">
+            <div class="elapsed" id="progressElapsed">00:00</div>
+            <button class="btn btn-ghost" id="btnProgressBack">Back</button>
+          </div>
+        </div>
+
+        <div class="panel panel-accent">
+          <div class="stage-rail" id="stageRail"></div>
+          <div class="progress-bar"><div class="progress-bar-fill" id="progressBarFill"></div></div>
+          <div class="progress-stage" id="progressStage">Starting…</div>
+        </div>
+
+        <div class="panel">
+          <div class="log-head">
+            <div>
+              <div class="panel-kicker">LOG</div>
+              <h2 class="panel-title panel-title-small">LIVE OUTPUT</h2>
+            </div>
+            <label class="follow-toggle"><input type="checkbox" id="followLog" checked> Follow log</label>
+          </div>
+          <div id="jobLog" class="log-view" aria-live="off"></div>
+        </div>
+
+        <div class="panel progress-footer">
+          <div id="progressResult" class="progress-result" aria-live="polite"></div>
+          <div class="progress-actions">
+            <button class="btn btn-danger" id="btnCancelJob">Cancel setup</button>
+            <button class="btn btn-primary" id="btnProgressPlay" hidden>Play Blur</button>
+            <button class="btn btn-ghost" id="btnProgressRetry" hidden>Retry setup</button>
+            <button class="btn btn-ghost" id="btnProgressLogs" hidden>View full log</button>
+            <button class="btn btn-ghost" id="btnProgressHome" hidden>Back to menu</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-settings" hidden>
+        <div class="screen-head screen-head-row">
+          <div>
+            <div class="eyebrow">SETTINGS</div>
+            <h1 class="screen-title">TUNE IT UP</h1>
+            <p class="screen-copy">These settings are saved locally and used when you press Play.</p>
+          </div>
+          <button class="btn btn-ghost" id="btnSettingsBack">Back</button>
+        </div>
+
+        <div class="settings-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-kicker">PLAYER</div>
+              <h2 class="panel-title">IDENTITY</h2>
+            </div>
+            <label class="field-label" for="settingPlayerName">Player name</label>
+            <input id="settingPlayerName" class="input" type="text" maxlength="15" spellcheck="false" placeholder="Player">
+            <p class="field-help">Letters, numbers, spaces, _ and -. Shown to other LAN players.</p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-kicker">VIDEO</div>
+              <h2 class="panel-title">RENDERER</h2>
+            </div>
+            <div class="segmented" id="rendererSeg">
+              <button class="seg-btn" data-renderer="webgpu">WebGPU (recommended)</button>
+              <button class="seg-btn" data-renderer="webgl2">WebGL2</button>
+            </div>
+            <p class="field-help" id="rendererHelp">WebGPU needs the WGSL pack. If it is missing, the game page falls back to WebGL2.</p>
+
+            <label class="option option-tight">
+              <input type="checkbox" id="settingHud">
+              <span class="option-text">
+                <span class="option-title">Show frame-time HUD</span>
+                <span class="option-sub">Adds #hud=1 to the game page.</span>
+              </span>
+            </label>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-kicker">NETWORK</div>
+              <h2 class="panel-title">MULTIPLAYER</h2>
+            </div>
+            <label class="option option-tight">
+              <input type="checkbox" id="settingLan">
+              <span class="option-text">
+                <span class="option-title">LAN multiplayer (no server)</span>
+                <span class="option-sub">Uses UDP 47801 broadcast discovery. In game: Multiplayer → Local Area Network.</span>
+              </span>
+            </label>
+            <label class="option option-tight">
+              <input type="checkbox" id="settingShare">
+              <span class="option-text">
+                <span class="option-title">Share page to other computers on this network</span>
+                <span class="option-sub danger-text">Anyone who can reach the port controls your game. Only use on a network you trust.</span>
+              </span>
+            </label>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-kicker">ADVANCED</div>
+              <h2 class="panel-title">LAUNCH</h2>
+            </div>
+            <label class="field-label" for="settingPort">Preferred port</label>
+            <input id="settingPort" class="input input-small" type="number" min="1024" max="65535" placeholder="8765">
+            <p class="field-help">If the port is busy, the next free port is used.</p>
+          </div>
+        </div>
+
+        <div class="panel setup-footer">
+          <div>
+            <div id="settingsStatus" class="setup-summary" aria-live="polite">Changes are not saved yet.</div>
+          </div>
+          <div class="setup-actions">
+            <button class="btn btn-primary" id="btnSaveSettings">Save settings</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-logs" hidden>
+        <div class="screen-head screen-head-row">
+          <div>
+            <div class="eyebrow">LOGS</div>
+            <h1 class="screen-title">UNDER THE HOOD</h1>
+            <p class="screen-copy">Setup and game output for troubleshooting.</p>
+          </div>
+          <button class="btn btn-ghost" id="btnLogsBack">Back</button>
+        </div>
+
+        <div class="panel">
+          <div class="logs-toolbar">
+            <div class="logs-tabs" id="logTabs">
+              <button class="seg-btn is-active" data-log="setup">Setup</button>
+              <button class="seg-btn" data-log="wgsl">WebGPU pack</button>
+              <button class="seg-btn" data-log="shaders">Shader cache</button>
+              <button class="seg-btn" data-log="game">Game</button>
+            </div>
+            <div class="logs-actions">
+              <button class="btn btn-ghost" id="btnRefreshLog">Refresh</button>
+              <button class="btn btn-ghost" id="btnCopyLog">Copy</button>
+              <button class="btn btn-ghost" id="btnOpenLogs">Open logs folder</button>
+            </div>
+          </div>
+          <pre id="logOutput" class="log-pre">No log yet.</pre>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-playing" hidden>
+        <div class="screen-head screen-head-row">
+          <div>
+            <div class="eyebrow">NOW PLAYING</div>
+            <h1 class="screen-title" id="playingTitle">BLUR IS RUNNING</h1>
+            <p class="screen-copy">The game host is running locally. Use the game tab to play; keep this tab open for controls.</p>
+          </div>
+          <button class="btn btn-ghost" id="btnPlayingBack">Back</button>
+        </div>
+
+        <div class="panel panel-accent">
+          <div class="panel-head">
+            <div class="panel-kicker">GAME PAGE</div>
+            <h2 class="panel-title panel-title-small">LOCAL SESSION</h2>
+          </div>
+          <div class="playing-url-row">
+            <div class="playing-url" id="playingUrl">Starting…</div>
+            <a class="btn btn-primary" id="btnOpenGame" href="#" target="_blank" rel="noopener">Open game tab</a>
+          </div>
+          <p class="field-help">Click inside the game page once to allow audio. Use F11 in the game tab for fullscreen.</p>
+          <div id="playingWarnings" class="warnings"></div>
+          <div id="playingResult" class="progress-result" aria-live="polite"></div>
+          <div class="panel-actions">
+            <button class="btn btn-danger" id="btnStopGame">Stop game</button>
+            <button class="btn btn-primary" id="btnPlayAgain" hidden>Play again</button>
+            <button class="btn btn-ghost" id="btnPlayingHome" hidden>Back to menu</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div>BLUR is property of Activision/Bizarre Creations. This launcher ships no game files.</div>
+      <div id="footerVersion">Launcher v1</div>
+    </footer>
+  </div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="panel-kicker">CONFIRM</div>
+      <h2 class="panel-title panel-title-small" id="modalTitle">Confirm</h2>
+      <p class="modal-body" id="modalBody"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+        <button class="btn btn-danger" id="modalOk">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

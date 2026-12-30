@@ -54,5 +54,6 @@ port/tools/regress/out/
 port/tools/regress/refs/
 port/pack/stage*/
 node_modules/
+__pycache__/
 .DS_Store
 *.swp

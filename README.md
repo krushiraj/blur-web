@@ -22,6 +22,16 @@ git clone <this repository> blur-web && cd blur-web
 ./play.sh                                # starts the host and opens http://127.0.0.1:8765/ in your browser
 ```
 
+### Desktop launcher (no terminal)
+
+On macOS, double-click `tools/launcher/Blur Launcher.app`. It opens a local setup page where you can pick your Blur folder, check the required runtime, run setup with progress, and start/stop the game. The terminal commands above still work the same way.
+
+From a terminal:
+
+```sh
+./tools/launcher/launch.sh --open
+```
+
 1. **Setup** (once). It installs missing packages with Homebrew/apt (asks first), builds `vkd3d-shader`, boots the game
    in the emulator to dump its unpacked image, lifts that image to C, compiles it and links `port/harness/blurrt`.
    You also need Microsoft's Visual C++ 2008 runtime (`msvcr90.dll` 9.0.21022.8, 32-bit), which is not distributable
@@ -194,7 +204,7 @@ F1-F159, change log) and [docs/BLUR_WEB_PORT_PLAN.md](docs/BLUR_WEB_PORT_PLAN.md
 
 ```
 setup.sh, play.sh          one-time build / start the game
-tools/                     build_shader_cache.sh; shot/ = headless-Chromium helpers (cd tools/shot && yarn install)
+tools/                     build_shader_cache.sh; launcher/ = local setup/play UI; shot/ = headless-Chromium helpers (cd tools/shot && yarn install)
 port/harness/              host runtime in C: PE loader, Win32/D3D9/D3DX/audio/net HLE, scheduler, web server
 port/harness/web/          the browser page: index.html, renderer.js (WebGL2), renderer_gpu.js (WebGPU), hcache.js
 port/recomp/               the lifter (lift.py, lift_par.py, lift_extra.py), rt.h/rt_vec.c, address lists, oracle tests
