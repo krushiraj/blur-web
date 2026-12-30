@@ -95,9 +95,10 @@ uint32_t bk_BinkDoFrame(const uint32_t *a) {
     if (b->fb) {
         uint32_t fb = b->fb, total = R32(fb), set = total ? (uint32_t)(b->decoded % total) : 0; if (set > 1) set = 1;
         uint32_t yw = R32(fb + 4), yh = R32(fb + 8), cw = R32(fb + 12), ch = R32(fb + 16);
+        static const int SRC_PLANE[4] = {0, 2, 1, 3};     // Bink orders the planes Y, cR, cB, A; FFmpeg has Y, Cb, Cr, A
         for (int p = 0; p < 4; p++) {
             uint32_t pl = fb + 24 + 48 * set + 12 * (uint32_t)p, buf = R32(pl + 4), pitch = R32(pl + 8); int sls;
-            if (!buf || !pitch) continue; const uint8_t *src = bkff_plane(b->ff, p, &sls); if (!src) continue;
+            if (!buf || !pitch) continue; const uint8_t *src = bkff_plane(b->ff, SRC_PLANE[p], &sls); if (!src) continue;
             uint32_t sw = (uint32_t)b->info.width, sh = (uint32_t)b->info.height;
             if (p == 1 || p == 2) { sw = (sw + 1) / 2; sh = (sh + 1) / 2; }
             copy_plane(G + buf, pitch, p == 0 || p == 3 ? yw : cw, p == 0 || p == 3 ? yh : ch, src, sls, sw, sh);
