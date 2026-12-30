@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 BLUR_SHA256 = "7ef92b57bfd8741cf3de44225e3586c99d7365d7e212b86b3229fbb7d99deee9"
 CRT_SHA256 = "ed0170d3de86da33e02bfa1605eec8ff6010583481b1c530843867c1939d2185"
+EXPECTED_MOVIES = 31
 
 
 def default_config():
@@ -276,6 +277,30 @@ def _find_blur_exe_in_dir(dir_path):
     return candidates[0] if candidates else None
 
 
+def _ci_dir(base, name):
+    direct = base / name
+    if direct.is_dir():
+        return direct
+    try:
+        for entry in base.iterdir():
+            if entry.is_dir() and entry.name.lower() == name.lower():
+                return entry
+    except OSError:
+        pass
+    return None
+
+
+def _count_movies(game_dir):
+    ui = _ci_dir(game_dir, "UI")
+    movies = _ci_dir(ui, "movies") if ui else None
+    if not movies:
+        return 0
+    try:
+        return sum(1 for p in movies.iterdir() if p.is_file() and p.name.lower().endswith(".bik"))
+    except OSError:
+        return 0
+
+
 def resolve_game(path_str):
     raw = (path_str or "").strip()
     if not raw:
@@ -314,6 +339,7 @@ def resolve_game(path_str):
         "expectedSha256": BLUR_SHA256,
         "hashMatches": exe_sha == BLUR_SHA256,
         "cachePresent": (game_dir / "cache").is_dir(),
+        "movieCount": _count_movies(game_dir),
     }
 
 
@@ -411,6 +437,8 @@ def validate_game(path, crt_path=None, force=False):
             "expectedSha256": BLUR_SHA256,
             "hashMatches": False,
             "cachePresent": False,
+            "movieCount": 0,
+            "expectedMovies": EXPECTED_MOVIES,
             "crt": {"effectivePath": None, "source": None, "kind": None, "hashMatches": None, "warnings": [], "error": None},
             "blocking": [game.get("error", "Invalid game path.")],
             "warnings": [],
@@ -428,6 +456,11 @@ def validate_game(path, crt_path=None, force=False):
             blocking.append(msg + " Use the retail PC build, or enable Advanced → Allow unsupported version.")
     if not game["cachePresent"]:
         warnings.append("No cache/ folder next to Blur.exe; check this is the complete install.")
+    if game["movieCount"] < EXPECTED_MOVIES:
+        warnings.append(
+            f"Only {game['movieCount']}/{EXPECTED_MOVIES} Bink cinematics found in UI/movies; videos and demos will not play. "
+            "Re-extract the full game ZIP (UI/movies/*.bik is about 1.1 GB)."
+        )
 
     if crt.get("error"):
         blocking.append(crt["error"])
@@ -446,6 +479,8 @@ def validate_game(path, crt_path=None, force=False):
         "expectedSha256": BLUR_SHA256,
         "hashMatches": game["hashMatches"],
         "cachePresent": game["cachePresent"],
+        "movieCount": game["movieCount"],
+        "expectedMovies": EXPECTED_MOVIES,
         "crt": crt,
         "blocking": blocking,
         "warnings": warnings,

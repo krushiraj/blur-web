@@ -328,6 +328,7 @@
     if (v.exeSha256) lines.push(`SHA-256: ${v.exeSha256}`);
     if (v.expectedSha256) lines.push(`Expected: ${v.expectedSha256}`);
     lines.push(`Cache folder: ${v.cachePresent ? "present" : "missing"}`);
+    lines.push(`Cinematics: ${v.movieCount ?? 0}/${v.expectedMovies ?? 31} .bik files`);
     if (v.crt) {
       if (v.crt.effectivePath) lines.push(`Runtime: ${v.crt.effectivePath} (${v.crt.source || "selected"})`);
       else lines.push("Runtime: not found");

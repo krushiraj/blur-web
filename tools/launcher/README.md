@@ -31,6 +31,15 @@ The launcher starts a local server on `127.0.0.1`, opens the UI in your browser,
 - Runs the existing `setup.sh` and optional shader-pack builds, with live logs.
 - Starts the game through `play.sh --no-open` and opens the game page.
 
+## Troubleshooting cinematics (videos / demos)
+
+Cinematics are the 31 `.bik` files in `UI/movies` of your Blur copy; they are decoded at runtime by FFmpeg (`libavformat`/`libavcodec`, installed by `setup.sh`) and are not bundled here. The Setup validation card shows how many were found. If the game UI renders but intro movies, career videos, or demos are blank or skipped:
+
+- Make sure `UI/movies/*.bik` is present next to `Blur.exe` (the full game ZIP contains about 1.1 GB of movies). Re-extract the ZIP if that folder is missing.
+- Check that `BINK_FAKE` is not set in the environment (`unset BINK_FAKE`); it replaces real movies with a dummy player.
+- Run `BLUR_BINKLOG=1 ./play.sh` to log `BinkOpen` results (look for `[binkhle] ... -> FAIL` or `missing`).
+- Confirm FFmpeg supports Bink: `ffmpeg -hide_banner -decoders | grep bink` and `pkg-config --modversion libavformat libavcodec`.
+
 ## Notes
 
 - No Blur game files, runtime DLLs, shaders, or generated binaries are bundled or downloaded.

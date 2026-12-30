@@ -75,6 +75,28 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(res["effectivePath"], str(crt.resolve()))
         self.assertEqual(res["source"], "game-dir")
 
+    def test_validate_warns_when_cinematics_are_missing(self):
+        game, _ = self._make_game()
+        movies = game / "UI" / "movies"
+        movies.mkdir(parents=True)
+        (movies / "atvi.bik").write_bytes(b"bik")
+        crt = game / "msvcr90.dll"
+        crt.write_bytes(b"crt")
+        v = config.validate_game(str(game), force=True)
+        self.assertTrue(v["ok"])
+        self.assertEqual(v["movieCount"], 1)
+        self.assertEqual(v["expectedMovies"], config.EXPECTED_MOVIES)
+        self.assertTrue(any("Bink cinematics" in w for w in v["warnings"]))
+
+    def test_resolve_game_counts_cinematics_case_insensitively(self):
+        game, _ = self._make_game()
+        movies = game / "ui" / "Movies"
+        movies.mkdir(parents=True)
+        (movies / "01_Career.BIK").write_bytes(b"bik")
+        (movies / "readme.txt").write_bytes(b"txt")
+        res = config.resolve_game(str(game))
+        self.assertEqual(res["movieCount"], 1)
+
     def test_validate_extracted_zip_layout(self):
         game, exe = self._make_game()
         redist = game.parent / "vcredist_x86.exe"
