@@ -174,6 +174,23 @@ def load_config():
         return cfg, meta
 
 
+def auto_detect_game(root=None):
+    root = Path(root) if root is not None else ROOT
+    try:
+        entries = sorted(root.iterdir(), key=lambda p: p.name.lower())
+    except OSError:
+        return None
+    dirs = [root] + [p for p in entries if p.is_dir() and not p.name.startswith(".")]
+    for d in dirs:
+        try:
+            for child in sorted(d.iterdir(), key=lambda p: p.name.lower()):
+                if child.is_file() and child.name.lower() == "blur.exe":
+                    return str(d.resolve())
+        except OSError:
+            continue
+    return None
+
+
 def _prefill_from_setup(cfg):
     if cfg.get("gamePath"):
         return
@@ -183,8 +200,12 @@ def _prefill_from_setup(cfg):
             exe = Path(game_path_file.read_text().strip())
             if exe.exists():
                 cfg["gamePath"] = str(exe.parent)
+                return
     except Exception:
         pass
+    detected = auto_detect_game()
+    if detected:
+        cfg["gamePath"] = detected
 
 
 def save_config(cfg):
@@ -478,8 +499,14 @@ def derive_state(cfg, job_state=None, game_state=None, config_recovered=False):
         except Exception:
             game_path_changed = cfg_game != linked
 
+    auto_detected = auto_detect_game()
+    auto_detected_game = bool(
+        cfg_game and auto_detected
+        and resolved_cfg_dir and str(Path(auto_detected).resolve()) == resolved_cfg_dir
+    )
+
     if not cfg_game:
-        warnings.append("No game folder selected.")
+        warnings.append("Put your Blur folder next to the launcher (repo root) to auto-pick it, or choose it in Setup.")
     if not linked_exe:
         warnings.append("Setup has not linked the game files yet.")
     if rt["mode"] == "interp":
@@ -510,6 +537,7 @@ def derive_state(cfg, job_state=None, game_state=None, config_recovered=False):
         "defaults": {"playerName": default_player_name()},
         "derived": {
             "linkedGameDir": linked,
+            "autoDetectedGame": auto_detected_game,
             "gameDir": resolved_cfg_dir or (cfg_game or None),
             "exeFound": linked_exe,
             "runtime": rt,

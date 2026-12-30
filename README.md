@@ -24,7 +24,7 @@ git clone <this repository> blur-web && cd blur-web
 
 ### Desktop launcher (no terminal)
 
-Double-click `Blur Launcher.app` in the repo root (macOS). It opens a local setup page where you can pick your Blur folder, check the required runtime, run setup with progress, and start/stop the game. `launch.command` in the root is a double-click alternative that also shows server output in Terminal, and works from a terminal on Linux too. The terminal commands above still work the same way.
+Put your Blur folder (the one containing `Blur.exe`) next to `Blur Launcher.app` in the repo root, then double-click `Blur Launcher.app` (macOS). The launcher picks it up automatically, checks the required runtime, runs setup with progress, and starts/stops the game. You can also click **Browse…** or paste a path instead. `launch.command` in the root is a double-click alternative that also shows server output in Terminal, and works from a terminal on Linux too. The terminal commands above still work the same way.
 
 From a terminal:
 

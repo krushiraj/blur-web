@@ -25,7 +25,7 @@ The launcher starts a local server on `127.0.0.1`, opens the UI in your browser,
 
 ## What it does
 
-- Asks for your Blur install folder / `Blur.exe`.
+- Auto-detects a `Blur` folder placed next to the launcher (repo root), or asks you to browse for your Blur install folder / `Blur.exe`.
 - Checks the VC++ 2008 runtime (`msvcr90.dll` 9.0.21022.8) or accepts `vcredist_x86.exe`.
 - Saves launcher settings in `~/.config/blur-web/config.json` (override with `BLUR_LAUNCHER_CONFIG`).
 - Runs the existing `setup.sh` and optional shader-pack builds, with live logs.

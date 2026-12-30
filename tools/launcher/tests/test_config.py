@@ -3,6 +3,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import config
 
@@ -23,6 +24,35 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(cfg["version"], 1)
         self.assertEqual(cfg["play"]["port"], 8765)
         self.assertTrue(cfg["setup"]["webgpu"])
+
+    def test_auto_detect_game_next_to_launcher(self):
+        root = Path(self.tmp.name) / "repo"
+        game = root / "Blur"
+        game.mkdir(parents=True)
+        (game / "Blur.exe").write_bytes(b"x")
+        self.assertEqual(config.auto_detect_game(root), str(game.resolve()))
+
+        root.mkdir(exist_ok=True)
+        (root / "blur.exe").write_bytes(b"x")
+        self.assertEqual(config.auto_detect_game(root), str(root.resolve()))
+
+    def test_auto_detect_ignores_deep_and_hidden_dirs(self):
+        root = Path(self.tmp.name) / "repo"
+        (root / ".hidden").mkdir(parents=True)
+        (root / ".hidden" / "Blur.exe").write_bytes(b"x")
+        (root / "a" / "b").mkdir(parents=True)
+        (root / "a" / "b" / "Blur.exe").write_bytes(b"x")
+        self.assertIsNone(config.auto_detect_game(root))
+
+    def test_load_config_prefills_auto_detected_game(self):
+        root = Path(self.tmp.name) / "repo"
+        game = root / "Blur"
+        game.mkdir(parents=True)
+        (game / "Blur.exe").write_bytes(b"x")
+        with mock.patch.object(config, "ROOT", root):
+            cfg, meta = config.load_config()
+        self.assertFalse(meta["recovered"])
+        self.assertEqual(cfg["gamePath"], str(game.resolve()))
 
     def test_save_and_reload(self):
         cfg = config.default_config()

@@ -311,7 +311,7 @@
     const v = state.validation;
     if (!v) {
       title.textContent = "No game selected yet";
-      body.textContent = "Choose the folder that contains Blur.exe.";
+      body.textContent = `Put your Blur folder next to Blur Launcher.app (${state.server.repoRoot}) to pick it automatically, or click Browse… to choose it.`;
       return;
     }
     if (v.ok) card.classList.add("ok");
@@ -323,6 +323,7 @@
       title.textContent = "Game files need attention";
     }
     const lines = [];
+    if (state.server.derived && state.server.derived.autoDetectedGame) lines.push("Auto-detected next to launcher.");
     if (v.exePath) lines.push(`Blur.exe: ${v.exePath}`);
     if (v.exeSha256) lines.push(`SHA-256: ${v.exeSha256}`);
     if (v.expectedSha256) lines.push(`Expected: ${v.expectedSha256}`);
