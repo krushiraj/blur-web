@@ -51,6 +51,7 @@ port/work/shader-cache/out/
 *.zip
 port/work/*/out/
 port/work/*/results/
+port/work/webgpu/pack/
 port/tools/regress/out/
 port/tools/regress/refs/
 port/pack/stage*/
