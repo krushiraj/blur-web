@@ -24,13 +24,15 @@ git clone <this repository> blur-web && cd blur-web
 
 ### Desktop launcher (no terminal)
 
-On macOS, double-click `tools/launcher/Blur Launcher.app`. It opens a local setup page where you can pick your Blur folder, check the required runtime, run setup with progress, and start/stop the game. The terminal commands above still work the same way.
+Double-click `Blur Launcher.app` in the repo root (macOS). It opens a local setup page where you can pick your Blur folder, check the required runtime, run setup with progress, and start/stop the game. `launch.command` in the root is a double-click alternative that also shows server output in Terminal, and works from a terminal on Linux too. The terminal commands above still work the same way.
 
 From a terminal:
 
 ```sh
-./tools/launcher/launch.sh --open
+./launch.command            # or: ./tools/launcher/launch.sh --open
 ```
+
+If macOS blocks the app because it came from a downloaded archive, right-click it and choose **Open** once.
 
 1. **Setup** (once). It installs missing packages with Homebrew/apt (asks first), builds `vkd3d-shader`, boots the game
    in the emulator to dump its unpacked image, lifts that image to C, compiles it and links `port/harness/blurrt`.
@@ -204,6 +206,7 @@ F1-F159, change log) and [docs/BLUR_WEB_PORT_PLAN.md](docs/BLUR_WEB_PORT_PLAN.md
 
 ```
 setup.sh, play.sh          one-time build / start the game
+Blur Launcher.app, launch.command   double-click / CLI entry point for the local UI launcher
 tools/                     build_shader_cache.sh; launcher/ = local setup/play UI; shot/ = headless-Chromium helpers (cd tools/shot && yarn install)
 port/harness/              host runtime in C: PE loader, Win32/D3D9/D3DX/audio/net HLE, scheduler, web server
 port/harness/web/          the browser page: index.html, renderer.js (WebGL2), renderer_gpu.js (WebGPU), hcache.js

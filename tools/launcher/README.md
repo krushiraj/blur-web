@@ -6,12 +6,13 @@ Local UI for setting up and launching blur-web without using the terminal.
 
 macOS:
 
-- Double-click `tools/launcher/Blur Launcher.app`
+- Double-click `Blur Launcher.app` in the repo root (or `tools/launcher/Blur Launcher.app`)
+- Or double-click `launch.command` in the repo root to see server output in Terminal
 
 From a terminal (macOS/Linux):
 
 ```sh
-./tools/launcher/launch.sh --open
+./launch.command           # or: ./tools/launcher/launch.sh --open
 ```
 
 Or directly:

@@ -1,0 +1,4 @@
+#!/bin/sh
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$HERE/../../.." && pwd)"
+exec "$ROOT/tools/launcher/launch.sh" --open
