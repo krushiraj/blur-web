@@ -237,7 +237,7 @@ class JobManager:
         if not job or not job.proc:
             return None
         job.canceled = True
-        job.append({"type": "log", "line": "Stopping setup...", "source": "launcher"})
+        job.append({"type": "log", "line": "Stopping...", "source": "launcher"})
         try:
             os.killpg(os.getpgid(job.proc.pid), signal.SIGTERM)
         except ProcessLookupError:

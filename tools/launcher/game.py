@@ -45,6 +45,7 @@ class GameManager:
             "port": None,
             "startedAt": None,
             "exitCode": None,
+            "stopped": False,
             "pid": None,
             "warnings": [],
             "error": None,
@@ -102,6 +103,7 @@ class GameManager:
                 "port": preferred_port,
                 "startedAt": started_at,
                 "exitCode": None,
+                "stopped": False,
                 "pid": proc.pid,
                 "warnings": [],
                 "error": None,
@@ -197,6 +199,8 @@ class GameManager:
         if not proc:
             return self.snapshot()
         if proc.poll() is None:
+            with self.lock:
+                self.state["stopped"] = True
             try:
                 os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
             except ProcessLookupError:

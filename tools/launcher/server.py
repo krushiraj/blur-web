@@ -15,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import browsers
 from config import (
     ROOT,
     auto_detect_game,
@@ -36,18 +37,10 @@ STATIC_FILES = {
 }
 
 
-def open_url(url):
-    try:
-        if sys.platform == "darwin":
-            subprocess.Popen(["open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        elif sys.platform.startswith("linux"):
-            subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        else:
-            import webbrowser
-
-            webbrowser.open(url)
-    except Exception:
-        pass
+def open_launcher(url):
+    cfg, _ = load_config()
+    if not browsers.open_url(url, browsers.resolve(cfg["play"]["browser"])["target"]):
+        browsers.open_url(url)
 
 
 def pick_path(kind):
@@ -327,7 +320,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 tail = 200
             tail = max(1, min(2000, tail))
-            allowed = {"setup": "setup.log", "wgsl": "wgsl.log", "shaders": "shaders.log", "game": "game.log"}
+            allowed = {"setup": "setup.log", "wgsl": "wgsl.log", "shaders": "shaders.log", "chrome": "chrome.log", "game": "game.log"}
             if name not in allowed:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Unknown log name."})
                 return
@@ -379,6 +372,12 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/game/start":
             self._handle_game_start(body)
             return
+        if path == "/api/game/open":
+            self._handle_game_open()
+            return
+        if path == "/api/browser/install":
+            self._handle_browser_install(body)
+            return
         if path == "/api/game/stop":
             self.server.launcher.game.stop()
             self._send_json(HTTPStatus.OK, {"state": self.server.launcher.state_payload()})
@@ -402,7 +401,7 @@ class Handler(BaseHTTPRequestHandler):
             if not p or not Path(p).exists():
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": "That location does not exist yet."})
                 return
-            open_url(str(Path(p).resolve()))
+            browsers.open_url(str(Path(p).resolve()))
             self._send_json(HTTPStatus.OK, {"ok": True})
             return
         if path == "/api/quit":
@@ -498,6 +497,11 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(HTTPStatus.BAD_REQUEST, {"error": reason, "state": st})
             return
 
+        browser = st["browser"]
+        if not browser["target"]:
+            self._send_json(HTTPStatus.CONFLICT, {"error": "Blur needs Chrome or another Chromium browser.", "needsBrowser": True, "state": st})
+            return
+
         preferred = int(cfg.get("play", {}).get("port", 8765) or 8765)
         port = pick_free_port(preferred)
         cmd, name = build_play_cmd(cfg, port)
@@ -506,7 +510,47 @@ class Handler(BaseHTTPRequestHandler):
             status = HTTPStatus.CONFLICT if result.get("conflict") else HTTPStatus.INTERNAL_SERVER_ERROR
             self._send_json(status, {"error": result.get("error", "Could not start the game."), "output": result.get("output", []), "game": result.get("game")})
             return
-        self._send_json(HTTPStatus.OK, {"url": result["url"], "port": result["port"], "warnings": result.get("warnings", []), "game": result.get("game"), "state": launcher.state_payload()})
+        browsers.wait_for_port(result["port"], alive=launcher.game.running)
+        opened = launcher.game.running() and browsers.open_url(result["url"], browser["target"])
+        self._send_json(HTTPStatus.OK, {"url": result["url"], "port": result["port"], "opened": opened, "browser": browser["target"]["name"], "warnings": result.get("warnings", []), "game": launcher.game.snapshot(), "state": launcher.state_payload()})
+
+    def _handle_game_open(self):
+        launcher = self.server.launcher
+        url = launcher.game.snapshot().get("url")
+        if not url or not launcher.game.running():
+            self._send_json(HTTPStatus.CONFLICT, {"error": "The game is not running."})
+            return
+        target = browsers.resolve(launcher.get_cfg()["play"]["browser"])["target"]
+        if not target:
+            self._send_json(HTTPStatus.CONFLICT, {"error": "Blur needs Chrome or another Chromium browser.", "needsBrowser": True})
+            return
+        if not browsers.open_url(url, target):
+            self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": f"Could not open {target['name']}. Copy the address into it instead."})
+            return
+        self._send_json(HTTPStatus.OK, {"ok": True, "browser": target["name"]})
+
+    def _handle_browser_install(self, body):
+        method = body.get("method")
+        if method == "download":
+            if not browsers.open_url(browsers.CHROME_DOWNLOAD_URL):
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": f"Could not open a browser. Go to {browsers.CHROME_DOWNLOAD_URL} yourself."})
+                return
+            self._send_json(HTTPStatus.OK, {"ok": True})
+            return
+        if method != "homebrew":
+            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Unknown install method."})
+            return
+        brew = browsers.brew_path()
+        if not brew:
+            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Homebrew is not installed. Use the Chrome download page instead."})
+            return
+        launcher = self.server.launcher
+        try:
+            job = launcher.jobs.start("chrome", browsers.build_install_cmd(brew))
+        except RuntimeError as e:
+            self._send_json(HTTPStatus.CONFLICT, {"error": str(e)})
+            return
+        self._send_json(HTTPStatus.OK, {"job": job.snapshot(), "state": launcher.state_payload()})
 
     def _handle_sse(self):
         self.send_response(HTTPStatus.OK)
@@ -596,7 +640,7 @@ def run():
             info = json.load(lock_fd)
             url = f"http://127.0.0.1:{info['port']}/?t={info['token']}"
             if should_open:
-                open_url(url)
+                open_launcher(url)
             else:
                 print(url)
             return 0
@@ -643,7 +687,7 @@ def run():
     url = f"http://127.0.0.1:{port}/?t={token}"
     print(f"Blur Launcher: {url}")
     if should_open:
-        open_url(url)
+        open_launcher(url)
 
     def handle_signal(signum, frame):
         threading.Thread(target=shutdown_soon, daemon=True).start()

@@ -10,6 +10,8 @@ import time
 from copy import deepcopy
 from pathlib import Path
 
+import browsers
+
 ROOT = Path(__file__).resolve().parents[2]
 
 BLUR_SHA256 = "7ef92b57bfd8741cf3de44225e3586c99d7365d7e212b86b3229fbb7d99deee9"
@@ -33,6 +35,7 @@ def default_config():
         "play": {
             "playerName": "",
             "renderer": "webgpu",
+            "browser": "auto",
             "port": 8765,
             "hud": False,
             "lan": False,
@@ -140,6 +143,8 @@ def sanitize_config(raw):
         renderer = play.get("renderer")
         if renderer in ("webgpu", "webgl2"):
             cfg["play"]["renderer"] = renderer
+        if isinstance(play.get("browser"), str) and play["browser"] in browsers.CHOICES:
+            cfg["play"]["browser"] = play["browser"]
         cfg["play"]["port"] = _clean_int(play.get("port"), 8765, 1024, 65535)
         for key in ("hud", "lan", "share"):
             if _is_bool(play.get(key)):
@@ -595,6 +600,7 @@ def derive_state(cfg, job_state=None, game_state=None, config_recovered=False):
             "gamePathChanged": game_path_changed,
         },
         "warnings": warnings,
+        "browser": browsers.state(cfg.get("play", {}).get("browser", "auto")),
         "job": job_state,
         "game": game_state or {"running": False, "url": None, "port": None, "startedAt": None, "exitCode": None},
     }

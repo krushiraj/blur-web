@@ -8,143 +8,107 @@
   <script src="/static/app.js" defer></script>
 </head>
 <body>
-  <div class="bg" aria-hidden="true">
-    <div class="bg-glow bg-glow-a"></div>
-    <div class="bg-glow bg-glow-b"></div>
-    <div class="bg-stripes"></div>
-    <div class="bg-vignette"></div>
-  </div>
+  <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030818"/><stop offset=".6" stop-color="#0b1738"/><stop offset="1" stop-color="#3b3358"/></linearGradient>
+      <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#131d38"/><stop offset=".35" stop-color="#08101f"/><stop offset="1" stop-color="#03060e"/></linearGradient>
+      <radialGradient id="lamp"><stop offset="0" stop-color="#fff0d8"/><stop offset=".08" stop-color="#ffc9a0" stop-opacity=".75"/><stop offset="1" stop-color="#8a6aa8" stop-opacity="0"/></radialGradient>
+      <radialGradient id="wet"><stop offset="0" stop-color="#2f6bff" stop-opacity=".5"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></radialGradient>
+      <filter id="soft" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
+      <filter id="focus"><feGaussianBlur stdDeviation="1.6"/></filter>
+    </defs>
+    <rect width="1600" height="480" fill="url(#sky)"/>
+    <g filter="url(#focus)"><rect x="-20" y="250" width="190" height="220" fill="#060d20"/><rect x="150" y="300" width="130" height="170" fill="#060d20"/><path d="M156 333h13v7h-13zM156 367h13v7h-13zM156 418h13v7h-13zM182 316h13v7h-13zM182 350h13v7h-13zM182 367h13v7h-13zM182 418h13v7h-13zM208 401h13v7h-13zM234 316h13v7h-13zM234 333h13v7h-13zM234 384h13v7h-13zM260 333h13v7h-13zM260 350h13v7h-13z" fill="#7fb4ff" opacity=".34"/><rect x="300" y="30" width="190" height="440" fill="#081330"/><path d="M305 46h12v7h-12zM305 63h12v7h-12zM305 114h12v7h-12zM305 199h12v7h-12zM305 233h12v7h-12zM305 250h12v7h-12zM305 284h12v7h-12zM305 301h12v7h-12zM305 318h12v7h-12zM305 403h12v7h-12zM329 63h12v7h-12zM329 114h12v7h-12zM329 148h12v7h-12zM329 233h12v7h-12zM329 250h12v7h-12zM329 284h12v7h-12zM329 301h12v7h-12zM329 318h12v7h-12zM329 335h12v7h-12zM329 352h12v7h-12zM329 386h12v7h-12zM329 403h12v7h-12zM329 420h12v7h-12zM353 46h12v7h-12zM353 63h12v7h-12zM353 148h12v7h-12zM353 165h12v7h-12zM353 182h12v7h-12zM353 233h12v7h-12zM353 250h12v7h-12zM353 267h12v7h-12zM353 284h12v7h-12zM353 301h12v7h-12zM353 335h12v7h-12zM353 352h12v7h-12zM353 369h12v7h-12zM353 386h12v7h-12zM376 97h12v7h-12zM376 182h12v7h-12zM376 199h12v7h-12zM376 216h12v7h-12zM376 250h12v7h-12zM376 267h12v7h-12zM376 284h12v7h-12zM376 301h12v7h-12zM376 318h12v7h-12zM376 335h12v7h-12zM376 352h12v7h-12zM376 369h12v7h-12zM376 386h12v7h-12zM376 403h12v7h-12zM376 420h12v7h-12zM400 63h12v7h-12zM400 80h12v7h-12zM400 97h12v7h-12zM400 114h12v7h-12zM400 131h12v7h-12zM400 182h12v7h-12zM400 199h12v7h-12zM400 216h12v7h-12zM400 233h12v7h-12zM400 250h12v7h-12zM400 267h12v7h-12zM400 301h12v7h-12zM400 318h12v7h-12zM400 369h12v7h-12zM400 403h12v7h-12zM424 80h12v7h-12zM424 97h12v7h-12zM424 114h12v7h-12zM424 182h12v7h-12zM424 199h12v7h-12zM424 318h12v7h-12zM424 352h12v7h-12zM424 369h12v7h-12zM424 386h12v7h-12zM424 403h12v7h-12zM424 420h12v7h-12zM448 63h12v7h-12zM448 131h12v7h-12zM448 148h12v7h-12zM448 165h12v7h-12zM448 182h12v7h-12zM448 199h12v7h-12zM448 267h12v7h-12zM448 318h12v7h-12zM448 403h12v7h-12zM448 420h12v7h-12zM471 46h12v7h-12zM471 97h12v7h-12zM471 114h12v7h-12zM471 165h12v7h-12zM471 182h12v7h-12zM471 199h12v7h-12zM471 250h12v7h-12zM471 318h12v7h-12zM471 352h12v7h-12zM471 369h12v7h-12z" fill="#7fb4ff" opacity=".34"/><rect x="510" y="-20" width="220" height="490" fill="#071029"/><path d="M515 -4h12v7h-12zM515 47h12v7h-12zM515 64h12v7h-12zM515 81h12v7h-12zM515 98h12v7h-12zM515 132h12v7h-12zM515 149h12v7h-12zM515 166h12v7h-12zM515 200h12v7h-12zM515 268h12v7h-12zM515 353h12v7h-12zM515 370h12v7h-12zM515 387h12v7h-12zM515 404h12v7h-12zM515 438h12v7h-12zM540 47h12v7h-12zM540 115h12v7h-12zM540 149h12v7h-12zM540 166h12v7h-12zM540 268h12v7h-12zM564 13h12v7h-12zM564 81h12v7h-12zM564 98h12v7h-12zM564 115h12v7h-12zM564 132h12v7h-12zM564 149h12v7h-12zM564 166h12v7h-12zM564 234h12v7h-12zM564 285h12v7h-12zM564 336h12v7h-12zM564 370h12v7h-12zM564 438h12v7h-12zM589 -4h12v7h-12zM589 30h12v7h-12zM589 47h12v7h-12zM589 64h12v7h-12zM589 98h12v7h-12zM589 132h12v7h-12zM589 149h12v7h-12zM589 166h12v7h-12zM589 217h12v7h-12zM589 285h12v7h-12zM589 302h12v7h-12zM589 319h12v7h-12zM589 353h12v7h-12zM589 370h12v7h-12zM589 387h12v7h-12zM589 438h12v7h-12zM613 -4h12v7h-12zM613 64h12v7h-12zM613 81h12v7h-12zM613 115h12v7h-12zM613 132h12v7h-12zM613 200h12v7h-12zM613 234h12v7h-12zM613 285h12v7h-12zM613 336h12v7h-12zM613 353h12v7h-12zM613 387h12v7h-12zM613 404h12v7h-12zM613 421h12v7h-12zM613 438h12v7h-12zM638 -4h12v7h-12zM638 13h12v7h-12zM638 30h12v7h-12zM638 64h12v7h-12zM638 98h12v7h-12zM638 115h12v7h-12zM638 132h12v7h-12zM638 149h12v7h-12zM638 166h12v7h-12zM638 217h12v7h-12zM638 268h12v7h-12zM638 302h12v7h-12zM638 353h12v7h-12zM638 421h12v7h-12zM662 30h12v7h-12zM662 47h12v7h-12zM662 64h12v7h-12zM662 81h12v7h-12zM662 98h12v7h-12zM662 132h12v7h-12zM662 149h12v7h-12zM662 166h12v7h-12zM662 234h12v7h-12zM662 251h12v7h-12zM662 268h12v7h-12zM662 302h12v7h-12zM662 319h12v7h-12zM662 336h12v7h-12zM662 404h12v7h-12zM662 438h12v7h-12zM686 -4h12v7h-12zM686 13h12v7h-12zM686 30h12v7h-12zM686 81h12v7h-12zM686 115h12v7h-12zM686 132h12v7h-12zM686 149h12v7h-12zM686 166h12v7h-12zM686 183h12v7h-12zM686 200h12v7h-12zM686 217h12v7h-12zM686 234h12v7h-12zM686 353h12v7h-12zM686 370h12v7h-12zM686 404h12v7h-12zM711 -4h12v7h-12zM711 98h12v7h-12zM711 268h12v7h-12zM711 285h12v7h-12zM711 302h12v7h-12zM711 319h12v7h-12zM711 336h12v7h-12z" fill="#7fb4ff" opacity=".34"/><rect x="700" y="330" width="150" height="140" fill="#060d20"/><rect x="1010" y="190" width="170" height="280" fill="#040915"/><path d="M1019 206h21v7h-21zM1019 308h21v7h-21zM1019 359h21v7h-21zM1062 342h21v7h-21zM1104 206h21v7h-21zM1104 223h21v7h-21zM1104 376h21v7h-21zM1147 223h21v7h-21z" fill="#7fb4ff" opacity=".34"/><rect x="1330" y="300" width="150" height="170" fill="#060d20"/><path d="M1337 316h15v7h-15zM1367 316h15v7h-15zM1367 333h15v7h-15zM1367 401h15v7h-15zM1397 333h15v7h-15zM1397 384h15v7h-15zM1457 316h15v7h-15zM1457 333h15v7h-15z" fill="#7fb4ff" opacity=".34"/><rect x="1450" y="360" width="200" height="110" fill="#060d20"/><g fill="#040a16"><ellipse cx="40" cy="440" rx="60" ry="48"/><ellipse cx="110" cy="425" rx="52" ry="42"/><ellipse cx="870" cy="440" rx="46" ry="37"/><ellipse cx="940" cy="452" rx="40" ry="32"/><ellipse cx="1235" cy="430" rx="62" ry="50"/><ellipse cx="1310" cy="415" rx="56" ry="45"/><ellipse cx="1560" cy="440" rx="70" ry="56"/></g></g>
+    <circle cx="1255" cy="285" r="250" fill="url(#lamp)" opacity=".75"/>
+    <circle cx="205" cy="335" r="150" fill="url(#lamp)" opacity=".4"/>
+    <circle cx="1128" cy="372" r="5" fill="#4dff9a" filter="url(#focus)"/>
+    <rect y="466" width="1600" height="434" fill="url(#road)"/>
+    <ellipse cx="800" cy="700" rx="560" ry="130" fill="url(#wet)" class="scene-wet"/>
+    <g fill="none" stroke="#9fb6e6" opacity=".34"><path d="M-40 640 760 545 1640 520" stroke-width="3"/><path d="M760 545 1640 735" stroke-width="6"/><path d="M-40 760 560 569" stroke-width="4"/></g>
+    <g fill="none" stroke-linecap="round">
+      <g filter="url(#soft)" stroke-width="9"><path d="M-40 482C420 470 900 486 1640 462" stroke="#ff2f4e" opacity=".75"/><path d="M1080 480 1640 700" stroke="#ff2f4e" opacity=".55"/><path d="M-40 500C400 505 800 492 1640 494" stroke="#7fa8ff" opacity=".45"/></g>
+      <path class="trail" d="M-40 480C420 468 900 484 1640 460" stroke="#ff8a98" stroke-width="2"/>
+      <path class="trail trail-b" d="M-40 500C400 505 800 492 1640 494" stroke="#e8f0ff" stroke-width="2"/>
+      <path class="trail trail-c" d="M1080 480 1640 700" stroke="#ff8a98" stroke-width="2.5"/>
+    </g>
+  </svg>
 
   <div class="app">
     <header class="topbar">
-      <div class="brand" role="button" tabindex="0" id="brandHome" title="Back to menu">
-        <div class="brand-kicker">BIZARRE CREATIONS ENERGY / FAN-MADE LAUNCHER</div>
-        <div class="brand-title">
-          <span class="brand-blur">BLUR</span>
-          <span class="brand-sep">//</span>
-          <span class="brand-sub">WEB LAUNCHER</span>
-        </div>
-      </div>
-      <div class="topbar-right">
-        <div class="pill" id="pillOs">LOCAL</div>
-        <div class="pill pill-status" id="pillStatus">CHECKING</div>
-      </div>
+      <button class="wordmark" id="brandHome" title="Back to menu">blur web launcher</button>
+      <p class="top-status" id="pillStatus" role="status">Checking</p>
     </header>
 
     <main class="main">
       <section class="screen" id="screen-home">
-        <div class="screen-head">
-          <div>
-            <div class="eyebrow">MAIN MENU</div>
-            <h1 class="screen-title">READY WHEN YOU ARE</h1>
-            <p class="screen-copy">Set up your own copy of Blur, build the web runtime, and launch it without touching the terminal.</p>
-          </div>
-        </div>
-
-        <div class="home-grid">
-          <nav class="menu" aria-label="Main menu">
-            <button class="menu-item is-selected" data-action="play" data-index="0">
-              <span class="menu-num">01</span>
-              <span class="menu-body">
-                <span class="menu-title">PLAY BLUR</span>
-                <span class="menu-sub" id="menuPlaySub">Start the game in your browser</span>
-              </span>
-              <span class="menu-arrow" aria-hidden="true">▸</span>
+        <h1 class="sr-only">Main menu</h1>
+        <nav class="carousel" id="carousel" aria-label="Main menu">
+            <button class="card" data-action="logs">
+              <span class="card-title">logs</span>
+              <span class="card-glass"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="on" cx="50" cy="50" r="46"/><path class="cut-line" d="M30 34h40M30 50h40M30 66h24"/></svg></span>
             </button>
-            <button class="menu-item" data-action="setup" data-index="1">
-              <span class="menu-num">02</span>
-              <span class="menu-body">
-                <span class="menu-title">SETUP / REBUILD</span>
-                <span class="menu-sub">Choose your game files and install</span>
-              </span>
-              <span class="menu-arrow" aria-hidden="true">▸</span>
+            <button class="card" data-action="setup">
+              <span class="card-title">setup</span>
+              <span class="card-glass"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="on" cx="50" cy="50" r="46"/><path class="cut-line" d="M50 24v32M36 44l14 14 14-14M28 72h44"/></svg></span>
             </button>
-            <button class="menu-item" data-action="settings" data-index="2">
-              <span class="menu-num">03</span>
-              <span class="menu-body">
-                <span class="menu-title">SETTINGS</span>
-                <span class="menu-sub">Player name, renderer, LAN and launch options</span>
-              </span>
-              <span class="menu-arrow" aria-hidden="true">▸</span>
+            <button class="card" data-action="play">
+              <span class="card-title">play</span>
+              <span class="card-glass"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="on" cx="50" cy="50" r="46"/><path class="cut" d="M39 27.5a4 4 0 0 1 6-3.5l33 22.500a4 4 0 0 1 0 7L45 76a4 4 0 0 1-6-3.500z"/></svg></span>
             </button>
-            <button class="menu-item" data-action="logs" data-index="3">
-              <span class="menu-num">04</span>
-              <span class="menu-body">
-                <span class="menu-title">LOGS</span>
-                <span class="menu-sub">See setup and game output</span>
-              </span>
-              <span class="menu-arrow" aria-hidden="true">▸</span>
+            <button class="card" data-action="settings">
+              <span class="card-title">settings</span>
+              <span class="card-glass"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="on" cx="50" cy="50" r="46"/><path class="cut-line" d="M28 36h44M28 64h44"/><circle class="on ring" cx="40" cy="36" r="8"/><circle class="on ring" cx="60" cy="64" r="8"/></svg></span>
             </button>
-            <button class="menu-item" data-action="quit" data-index="4">
-              <span class="menu-num">05</span>
-              <span class="menu-body">
-                <span class="menu-title">QUIT LAUNCHER</span>
-                <span class="menu-sub">Stop launcher services and close</span>
-              </span>
-              <span class="menu-arrow" aria-hidden="true">▸</span>
+            <button class="card" data-action="quit">
+              <span class="card-title">quit</span>
+              <span class="card-glass"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="on" cx="50" cy="50" r="46"/><path class="cut-line" d="M34 34l32 32M66 34 34 66"/></svg></span>
             </button>
-          </nav>
-
-          <div class="status-stack">
-            <div class="panel panel-accent">
-              <div class="panel-head">
-                <div class="panel-kicker">STATUS</div>
-                <h2 class="panel-title">GARAGE CHECK</h2>
-              </div>
-              <div class="status-rows">
-                <div class="status-row">
-                  <span class="status-label">Game files</span>
-                  <span class="status-value" id="statusGame">Not selected</span>
-                </div>
-                <div class="status-row">
-                  <span class="status-label">Runtime</span>
-                  <span class="status-value" id="statusRuntime">Not built</span>
-                </div>
-                <div class="status-row">
-                  <span class="status-label">WebGPU pack</span>
-                  <span class="status-value" id="statusWebGPU">Missing</span>
-                </div>
-                <div class="status-row">
-                  <span class="status-label">Shader cache</span>
-                  <span class="status-value" id="statusShaders">Optional</span>
-                </div>
-              </div>
-              <div id="homeWarnings" class="warnings"></div>
-              <div class="panel-actions" id="homeActions">
-                <button class="btn btn-ghost" id="btnBuildWgsl" hidden>Build WebGPU pack</button>
-                <button class="btn btn-ghost" id="btnBuildShaders" hidden>Build shader cache</button>
-              </div>
-            </div>
-
-            <div class="panel panel-note">
-              <div class="panel-kicker">NOTE</div>
-              <p class="note-text">Bring your own Blur PC copy. This launcher does not download or include any game files.</p>
-            </div>
+        </nav>
+        <p class="menu-line" id="menuLine" aria-live="polite"></p>
+        <div class="home-foot">
+          <dl class="checks">
+            <div><dt>Game files</dt><dd id="statusGame"></dd></div>
+            <div><dt>Game build</dt><dd id="statusRuntime"></dd></div>
+            <div><dt>WebGPU pack</dt><dd id="statusWebGPU"></dd></div>
+            <div><dt>Shader cache</dt><dd id="statusShaders"></dd></div>
+            <div><dt>Browser</dt><dd id="statusBrowser"></dd></div>
+          </dl>
+          <div id="homeWarnings" class="warnings"></div>
+          <div class="panel-actions" id="homeActions">
+            <button class="btn" id="btnBuildWgsl" hidden>Build WebGPU pack</button>
+            <button class="btn" id="btnBuildShaders" hidden>Build shader cache</button>
           </div>
         </div>
       </section>
 
-      <section class="screen" id="screen-setup" hidden>
-        <div class="screen-head screen-head-row">
-          <div>
-            <div class="eyebrow">SETUP / INSTALL</div>
-            <h1 class="screen-title">BUILD YOUR RIDE</h1>
-            <p class="screen-copy">Unzip your Blur game ZIP next to the launcher to pick it automatically, or browse to your Blur install folder. The launcher stores the path locally and runs the existing setup scripts for you.</p>
+      <section class="screen" id="screen-browser" hidden>
+        <h1 class="screen-title">get chrome</h1>
+        <div class="panel panel-narrow">
+          <h2 class="panel-title" id="browserTitle">Blur needs a Chromium browser</h2>
+          <p class="copy">The game runs in a browser tab and needs Google Chrome or a browser built on it, such as Edge or Brave. None was found on this computer.</p>
+          <div class="stack">
+            <button class="btn btn-primary" id="btnChromeDownload">Open the Chrome download page</button>
+            <button class="btn" id="btnChromeBrew" hidden>Install Chrome with Homebrew</button>
+            <button class="btn" id="btnUseDefault">Use my default browser anyway</button>
           </div>
-          <button class="btn btn-ghost" id="btnSetupBack">Back</button>
+          <p class="field-help">After downloading, open the file and drag Google Chrome into Applications (on Linux, install the package). This screen updates by itself when Chrome is ready.</p>
+          <p id="browserStatus" class="field-help" role="status"></p>
         </div>
+      </section>
+
+      <section class="screen" id="screen-setup" hidden>
+        <h1 class="screen-title">setup</h1>
 
         <div class="setup-grid">
-          <div class="panel panel-accent">
+          <div class="panel">
             <div class="panel-head">
-              <div class="panel-kicker">01</div>
-              <h2 class="panel-title">GAME FILES</h2>
+              <h2 class="panel-title">Game files</h2>
             </div>
 
             <label class="field-label" for="gamePathInput">Blur folder or Blur.exe</label>
             <div class="field-row">
               <input id="gamePathInput" class="input" type="text" spellcheck="false" placeholder="/path/to/Blur">
-              <button class="btn btn-ghost" id="btnBrowseGame">Browse…</button>
+              <button class="btn" id="btnBrowseGame">Browse…</button>
             </div>
             <p class="field-help">Put your extracted Blur folder next to Blur Launcher.app (same location as the launcher) to pick it automatically, or Browse… / paste the folder containing Blur.exe. The vcredist_x86.exe from the game ZIP can sit beside that folder.</p>
 
@@ -157,7 +121,7 @@
               <label class="field-label" for="crtPathInput">VC++ 2008 runtime (msvcr90.dll or vcredist_x86.exe)</label>
               <div class="field-row">
                 <input id="crtPathInput" class="input" type="text" spellcheck="false" placeholder="Auto-detect from game folder">
-                <button class="btn btn-ghost" id="btnBrowseCrt">Browse…</button>
+                <button class="btn" id="btnBrowseCrt">Browse…</button>
               </div>
               <p class="field-help">Not included. Put msvcr90.dll or vcredist_x86.exe in your Blur folder, or choose it here. Expected DLL version: 9.0.21022.8 (x86).</p>
             </div>
@@ -165,8 +129,7 @@
 
           <div class="panel">
             <div class="panel-head">
-              <div class="panel-kicker">02</div>
-              <h2 class="panel-title">BUILD OPTIONS</h2>
+              <h2 class="panel-title">Build options</h2>
             </div>
 
             <div class="option-list">
@@ -220,41 +183,29 @@
 
         <div class="panel setup-footer">
           <div>
-            <div class="panel-kicker">03</div>
             <div class="setup-summary" id="setupSummary">Select a game folder to continue.</div>
             <div class="setup-note">First setup can take minutes to tens of minutes depending on your CPU. Completed stages are skipped if you run it again.</div>
             <div id="setupActionError" class="inline-error" aria-live="polite"></div>
           </div>
           <div class="setup-actions">
-            <button class="btn btn-primary" id="btnStartSetup">INSTALL BLUR-WEB</button>
+            <button class="btn btn-primary" id="btnStartSetup">Install</button>
           </div>
         </div>
       </section>
 
       <section class="screen" id="screen-progress" hidden>
-        <div class="screen-head screen-head-row">
-          <div>
-            <div class="eyebrow" id="progressEyebrow">BUILDING</div>
-            <h1 class="screen-title" id="progressTitle">INSTALLING BLUR-WEB</h1>
-            <p class="screen-copy" id="progressCopy">The launcher is running the setup scripts. You can keep this window open.</p>
-          </div>
-          <div class="progress-meta">
-            <div class="elapsed" id="progressElapsed">00:00</div>
-            <button class="btn btn-ghost" id="btnProgressBack">Back</button>
-          </div>
-        </div>
+        <h1 class="screen-title" id="progressTitle">installing</h1>
 
-        <div class="panel panel-accent">
+        <div class="panel">
           <div class="stage-rail" id="stageRail"></div>
           <div class="progress-bar"><div class="progress-bar-fill" id="progressBarFill"></div></div>
-          <div class="progress-stage" id="progressStage">Starting…</div>
+          <div class="progress-line"><div class="progress-stage" id="progressStage">Starting…</div><div class="elapsed" id="progressElapsed">00:00</div></div>
         </div>
 
         <div class="panel">
           <div class="log-head">
             <div>
-              <div class="panel-kicker">LOG</div>
-              <h2 class="panel-title panel-title-small">LIVE OUTPUT</h2>
+              <h2 class="panel-title">Live output</h2>
             </div>
             <label class="follow-toggle"><input type="checkbox" id="followLog" checked> Follow log</label>
           </div>
@@ -264,30 +215,22 @@
         <div class="panel progress-footer">
           <div id="progressResult" class="progress-result" aria-live="polite"></div>
           <div class="progress-actions">
-            <button class="btn btn-danger" id="btnCancelJob">Cancel setup</button>
+            <button class="btn btn-danger" id="btnCancelJob">Cancel</button>
             <button class="btn btn-primary" id="btnProgressPlay" hidden>Play Blur</button>
-            <button class="btn btn-ghost" id="btnProgressRetry" hidden>Retry setup</button>
-            <button class="btn btn-ghost" id="btnProgressLogs" hidden>View full log</button>
-            <button class="btn btn-ghost" id="btnProgressHome" hidden>Back to menu</button>
+            <button class="btn" id="btnProgressRetry" hidden>Retry</button>
+            <button class="btn" id="btnProgressLogs" hidden>View full log</button>
+            <button class="btn" id="btnProgressHome" hidden>Back to menu</button>
           </div>
         </div>
       </section>
 
       <section class="screen" id="screen-settings" hidden>
-        <div class="screen-head screen-head-row">
-          <div>
-            <div class="eyebrow">SETTINGS</div>
-            <h1 class="screen-title">TUNE IT UP</h1>
-            <p class="screen-copy">These settings are saved locally and used when you press Play.</p>
-          </div>
-          <button class="btn btn-ghost" id="btnSettingsBack">Back</button>
-        </div>
+        <h1 class="screen-title">settings</h1>
 
         <div class="settings-grid">
           <div class="panel">
             <div class="panel-head">
-              <div class="panel-kicker">PLAYER</div>
-              <h2 class="panel-title">IDENTITY</h2>
+              <h2 class="panel-title">Player</h2>
             </div>
             <label class="field-label" for="settingPlayerName">Player name</label>
             <input id="settingPlayerName" class="input" type="text" maxlength="15" spellcheck="false" placeholder="Player">
@@ -296,8 +239,16 @@
 
           <div class="panel">
             <div class="panel-head">
-              <div class="panel-kicker">VIDEO</div>
-              <h2 class="panel-title">RENDERER</h2>
+              <h2 class="panel-title">Browser</h2>
+            </div>
+            <label class="field-label" for="settingBrowser">Play Blur in</label>
+            <select id="settingBrowser" class="input"></select>
+            <p class="field-help" id="browserHelp"></p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Graphics</h2>
             </div>
             <div class="segmented" id="rendererSeg">
               <button class="seg-btn" data-renderer="webgpu">WebGPU (recommended)</button>
@@ -316,8 +267,7 @@
 
           <div class="panel">
             <div class="panel-head">
-              <div class="panel-kicker">NETWORK</div>
-              <h2 class="panel-title">MULTIPLAYER</h2>
+              <h2 class="panel-title">Network</h2>
             </div>
             <label class="option option-tight">
               <input type="checkbox" id="settingLan">
@@ -329,18 +279,11 @@
             <label class="option option-tight">
               <input type="checkbox" id="settingShare">
               <span class="option-text">
-                <span class="option-title">Share page to other computers on this network</span>
+                <span class="option-title">Share the game page on this network</span>
                 <span class="option-sub danger-text">Anyone who can reach the port controls your game. Only use on a network you trust.</span>
               </span>
             </label>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <div class="panel-kicker">ADVANCED</div>
-              <h2 class="panel-title">LAUNCH</h2>
-            </div>
-            <label class="field-label" for="settingPort">Preferred port</label>
+            <label class="field-label field-label-gap" for="settingPort">Preferred port</label>
             <input id="settingPort" class="input input-small" type="number" min="1024" max="65535" placeholder="8765">
             <p class="field-help">If the port is busy, the next free port is used.</p>
           </div>
@@ -357,14 +300,7 @@
       </section>
 
       <section class="screen" id="screen-logs" hidden>
-        <div class="screen-head screen-head-row">
-          <div>
-            <div class="eyebrow">LOGS</div>
-            <h1 class="screen-title">UNDER THE HOOD</h1>
-            <p class="screen-copy">Setup and game output for troubleshooting.</p>
-          </div>
-          <button class="btn btn-ghost" id="btnLogsBack">Back</button>
-        </div>
+        <h1 class="screen-title">logs</h1>
 
         <div class="panel">
           <div class="logs-toolbar">
@@ -372,12 +308,13 @@
               <button class="seg-btn is-active" data-log="setup">Setup</button>
               <button class="seg-btn" data-log="wgsl">WebGPU pack</button>
               <button class="seg-btn" data-log="shaders">Shader cache</button>
+              <button class="seg-btn" data-log="chrome">Chrome</button>
               <button class="seg-btn" data-log="game">Game</button>
             </div>
             <div class="logs-actions">
-              <button class="btn btn-ghost" id="btnRefreshLog">Refresh</button>
-              <button class="btn btn-ghost" id="btnCopyLog">Copy</button>
-              <button class="btn btn-ghost" id="btnOpenLogs">Open logs folder</button>
+              <button class="btn" id="btnRefreshLog">Refresh</button>
+              <button class="btn" id="btnCopyLog">Copy</button>
+              <button class="btn" id="btnOpenLogs">Open logs folder</button>
             </div>
           </div>
           <pre id="logOutput" class="log-pre">No log yet.</pre>
@@ -385,23 +322,15 @@
       </section>
 
       <section class="screen" id="screen-playing" hidden>
-        <div class="screen-head screen-head-row">
-          <div>
-            <div class="eyebrow">NOW PLAYING</div>
-            <h1 class="screen-title" id="playingTitle">BLUR IS RUNNING</h1>
-            <p class="screen-copy">The game host is running locally. Use the game tab to play; keep this tab open for controls.</p>
-          </div>
-          <button class="btn btn-ghost" id="btnPlayingBack">Back</button>
-        </div>
+        <h1 class="screen-title" id="playingTitle">now playing</h1>
 
-        <div class="panel panel-accent">
+        <div class="panel">
           <div class="panel-head">
-            <div class="panel-kicker">GAME PAGE</div>
-            <h2 class="panel-title panel-title-small">LOCAL SESSION</h2>
+            <h2 class="panel-title">Game page</h2>
           </div>
           <div class="playing-url-row">
             <div class="playing-url" id="playingUrl">Starting…</div>
-            <a class="btn btn-primary" id="btnOpenGame" href="#" target="_blank" rel="noopener">Open game tab</a>
+            <button class="btn btn-primary" id="btnOpenGame">Open game page</button>
           </div>
           <p class="field-help">Click inside the game page once to allow audio. Use F11 in the game tab for fullscreen.</p>
           <div id="playingWarnings" class="warnings"></div>
@@ -409,25 +338,28 @@
           <div class="panel-actions">
             <button class="btn btn-danger" id="btnStopGame">Stop game</button>
             <button class="btn btn-primary" id="btnPlayAgain" hidden>Play again</button>
-            <button class="btn btn-ghost" id="btnPlayingHome" hidden>Back to menu</button>
+            <button class="btn" id="btnPlayingHome" hidden>Back to menu</button>
           </div>
         </div>
       </section>
     </main>
 
     <footer class="footer">
-      <div>BLUR is property of Activision/Bizarre Creations. This launcher ships no game files.</div>
-      <div id="footerVersion">Launcher v1</div>
+      <div class="hints" id="hints">
+        <button class="hint" id="hintSelect"><kbd>↵</kbd>Select</button>
+        <span class="hint" id="hintMove"><kbd>←</kbd><kbd>→</kbd>Choose</span>
+        <button class="hint" id="hintBack"><kbd>Esc</kbd>Back</button>
+      </div>
+      <p class="legal">Fan-made launcher. Bring your own copy of Blur; no game files are included. Blur is a trademark of Activision Publishing, Inc.</p>
     </footer>
   </div>
 
   <div class="modal" id="modal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="panel-kicker">CONFIRM</div>
-      <h2 class="panel-title panel-title-small" id="modalTitle">Confirm</h2>
+      <h2 class="panel-title" id="modalTitle">Confirm</h2>
       <p class="modal-body" id="modalBody"></p>
       <div class="modal-actions">
-        <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+        <button class="btn" id="modalCancel">Cancel</button>
         <button class="btn btn-danger" id="modalOk">Continue</button>
       </div>
     </div>

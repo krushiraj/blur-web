@@ -21,7 +21,7 @@ Or directly:
 python3 tools/launcher/server.py --open
 ```
 
-The launcher starts a local server on `127.0.0.1`, opens the UI in your browser, and keeps all setup state on your machine.
+The launcher starts a local server on `127.0.0.1`, opens the UI in the browser it will use for the game, and keeps all setup state on your machine.
 
 ## What it does
 
@@ -29,7 +29,18 @@ The launcher starts a local server on `127.0.0.1`, opens the UI in your browser,
 - Finds `msvcr90.dll` (9.0.21022.8) in or beside the game folder, or `vcredist_x86.exe` from the ZIP beside `BLUR/`, and extracts it via `setup.sh`.
 - Saves launcher settings in `~/.config/blur-web/config.json` (override with `BLUR_LAUNCHER_CONFIG`).
 - Runs the existing `setup.sh` and optional shader-pack builds, with live logs.
-- Starts the game through `play.sh --no-open` and opens the game page.
+- Starts the game through `play.sh --no-open` and opens the game page in Chrome or another Chromium browser.
+
+## Browser
+
+Blur needs a Chromium based browser. The launcher looks for these, in this order: Chrome, Edge, Chrome Beta, Brave, Chromium, Vivaldi, Arc, Chrome Dev, Chrome Canary. On macOS it checks `/Applications` and `~/Applications`; on Linux it checks `PATH` and Flatpak exports.
+
+- **Settings > Browser** picks a specific one, or your system default. You get a warning if the default is not supported (Safari, Firefox).
+- If none is installed, Play opens a "get chrome" screen that can open the official download page or, on macOS with Homebrew, run `brew install --cask google-chrome` after you confirm. Nothing is downloaded or installed without a click.
+
+## Look
+
+The menu follows the glass card menu of the game. It is drawn with original CSS and SVG in `static/`, using system fonts. Do not add logos, fonts, screenshots or other assets from the game.
 
 ## Troubleshooting cinematics (videos / demos)
 

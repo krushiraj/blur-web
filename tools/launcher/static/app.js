@@ -16,7 +16,8 @@
   const state = {
     server: null,
     screen: "home",
-    menuIndex: 0,
+    menuIndex: 2,
+    browserTimer: null,
     validation: null,
     validating: false,
     validateTimer: null,
@@ -34,18 +35,23 @@
   };
 
   const $ = (id) => document.getElementById(id);
-  const screens = ["home", "setup", "progress", "settings", "logs", "playing"];
+  const screens = ["home", "browser", "setup", "progress", "settings", "logs", "playing"];
 
   function showScreen(name) {
     state.screen = name;
+    document.body.dataset.screen = name;
     for (const s of screens) {
       const el = $(`screen-${s}`);
       if (el) el.hidden = s !== name;
     }
     if (name !== "playing") stopGamePolling();
     if (name === "playing") startGamePolling();
+    if (name === "browser") startBrowserPolling();
+    else stopBrowserPolling();
     if (name === "logs") refreshLog();
     if (name === "home") renderHome();
+    $("hintSelect").hidden = $("hintMove").hidden = name !== "home";
+    $("hintBack").hidden = name === "home";
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
@@ -96,27 +102,27 @@
     renderSetup();
     renderSettings();
     renderPlaying();
+    renderBrowserScreen();
   }
 
   function renderTop() {
     if (!state.server) return;
-    setText("pillOs", `${state.server.os || "LOCAL"} ${state.server.arch || ""}`.trim());
     const pill = $("pillStatus");
     const d = state.server.derived || {};
     const job = state.server.job;
     const game = state.server.game;
     pill.classList.remove("ok", "warn", "bad");
     if (job && job.state === "running") {
-      pill.textContent = "BUILDING";
+      pill.textContent = job.kind === "chrome" ? "Installing Chrome" : "Setup is running";
       pill.classList.add("warn");
     } else if (game && game.running) {
-      pill.textContent = "RUNNING";
+      pill.textContent = "Blur is running";
       pill.classList.add("ok");
     } else if (d.readyToPlay) {
-      pill.textContent = "READY";
+      pill.textContent = "Ready to play";
       pill.classList.add("ok");
     } else {
-      pill.textContent = "SETUP NEEDED";
+      pill.textContent = "Setup needed";
       pill.classList.add("warn");
     }
   }
@@ -128,42 +134,28 @@
     const addons = d.addons || {};
     const rt = d.runtime || {};
 
-    setText("statusGame", d.linkedGameDir || cfg.gamePath || "Not selected");
-    const gameVal = $("statusGame");
-    gameVal.className = "status-value mono" + (d.linkedGameDir ? "" : " warn");
-
-    let rtText = "Not built";
-    let rtClass = "bad";
-    if (rt.blurrt && rt.mode === "interp") { rtText = "Built (interpreter only)"; rtClass = "warn"; }
-    else if (rt.blurrt) { rtText = "Built (lifted)"; rtClass = "ok"; }
-    const rtEl = $("statusRuntime");
-    rtEl.textContent = rtText;
-    rtEl.className = "status-value " + rtClass;
-
-    const wg = $("statusWebGPU");
-    wg.textContent = addons.wgslpack ? "Ready" : "Missing";
-    wg.className = "status-value " + (addons.wgslpack ? "ok" : "warn");
-
-    const sh = $("statusShaders");
-    sh.textContent = addons.shadercache ? "Ready" : "Optional / missing";
-    sh.className = "status-value " + (addons.shadercache ? "ok" : "warn");
+    const check = (id, text, cls) => {
+      const el = $(id);
+      el.textContent = text;
+      el.className = cls || "";
+    };
+    const gameDir = d.linkedGameDir || cfg.gamePath;
+    check("statusGame", gameDir ? "Found" : "Not selected", gameDir ? "" : "warn");
+    $("statusGame").title = gameDir || "";
+    if (rt.blurrt) check("statusRuntime", rt.mode === "interp" ? "Interpreter only" : "Ready", rt.mode === "interp" ? "warn" : "");
+    else check("statusRuntime", "Not built", "bad");
+    check("statusWebGPU", addons.wgslpack ? "Ready" : "Not built", addons.wgslpack ? "" : "warn");
+    check("statusShaders", addons.shadercache ? "Ready" : "Not built", addons.shadercache ? "" : "warn");
+    const browser = state.server.browser;
+    check("statusBrowser", browser.target ? browser.target.name : "Not found", !browser.target ? "bad" : browser.warning ? "warn" : "");
 
     const warnings = $("homeWarnings");
     warnings.replaceChildren();
-    for (const w of (state.server.warnings || [])) {
+    for (const w of (state.server.warnings || []).concat(browser.warning || [])) {
       const div = document.createElement("div");
-      div.className = "warning" + (/unsupported|error|failed|missing/i.test(w) && !/fallback|optional/i.test(w) ? "" : "");
-      if (/slideshow|changed since|fallback|optional/i.test(w)) div.className = "warning";
-      if (/unsupported|failed|error/i.test(w) && !/fallback/i.test(w)) div.className = "warning danger";
+      div.className = "warning";
       div.textContent = w;
       warnings.appendChild(div);
-    }
-
-    const menuPlaySub = $("menuPlaySub");
-    if (d.readyToPlay) {
-      menuPlaySub.textContent = gameRunning() ? "Game is running — open playing screen" : "Start the game in your browser";
-    } else {
-      menuPlaySub.textContent = d.readyReason || "Run setup first";
     }
 
     const buildWgsl = $("btnBuildWgsl");
@@ -182,27 +174,37 @@
     return !!(state.server && state.server.game && state.server.game.running);
   }
 
+  function menuLine(action) {
+    const { derived: d, browser } = state.server;
+    if (action === "play") {
+      if (gameRunning()) return "Blur is running. Open the game controls";
+      if (!d.readyToPlay) return d.readyReason || "Run setup first";
+      return browser.target ? `Start Blur in ${browser.target.name}` : "Blur needs Chrome. See how to get it";
+    }
+    return {
+      setup: "Choose your game files and build the game",
+      settings: "Player name, graphics, browser and multiplayer",
+      logs: "See what setup and the game printed",
+      quit: "Stop the game and close the launcher",
+    }[action];
+  }
+
   function syncMenuSelection() {
-    const items = Array.from(document.querySelectorAll(".menu-item"));
+    const items = document.querySelectorAll(".card");
     items.forEach((item, idx) => {
       const selected = idx === state.menuIndex;
+      item.style.setProperty("--d", idx - state.menuIndex);
       item.classList.toggle("is-selected", selected);
-      item.setAttribute("aria-selected", selected ? "true" : "false");
       item.tabIndex = selected ? 0 : -1;
-      const action = item.dataset.action;
-      if (action === "play" && state.server) {
-        const ready = !!(state.server.derived && state.server.derived.readyToPlay);
-        item.classList.toggle("is-disabled-look", !ready && !gameRunning());
-      }
     });
+    if (state.server) setText("menuLine", menuLine(items[state.menuIndex].dataset.action));
   }
 
   function moveMenu(delta) {
-    const items = document.querySelectorAll(".menu-item");
-    if (!items.length) return;
-    state.menuIndex = (state.menuIndex + delta + items.length) % items.length;
+    const items = document.querySelectorAll(".card");
+    state.menuIndex = Math.max(0, Math.min(items.length - 1, state.menuIndex + delta));
     syncMenuSelection();
-    items[state.menuIndex].focus();
+    items[state.menuIndex].focus({ preventScroll: true });
   }
 
   async function activateMenu(action) {
@@ -223,7 +225,64 @@
       toast(d.readyReason || "Run Setup first.");
       return;
     }
+    if (!state.server.browser.target) { showScreen("browser"); return; }
     await startGame();
+  }
+
+  function renderBrowserScreen() {
+    const b = state.server.browser;
+    const found = !!b.target;
+    setText("browserTitle", found ? `${b.target.name} is ready` : "Blur needs a Chromium browser");
+    $("btnChromeBrew").hidden = !b.canBrewInstall;
+    const name = b.systemDefault ? b.systemDefault.name : "my default browser";
+    setText("btnUseDefault", `Use ${name} anyway`);
+    setText("browserStatus", found ? "" : "Checking for Chrome…");
+  }
+
+  function startBrowserPolling() {
+    stopBrowserPolling();
+    state.browserTimer = setInterval(async () => {
+      try { state.server = await api("/api/state"); } catch { return; }
+      if (state.screen !== "browser") return;
+      renderTop();
+      renderBrowserScreen();
+      if (state.server.browser.target) {
+        toast(`${state.server.browser.target.name} found. Press Play to start.`);
+        showScreen("home");
+      }
+    }, 3000);
+  }
+  function stopBrowserPolling() {
+    clearInterval(state.browserTimer);
+    state.browserTimer = null;
+  }
+
+  async function openChromeDownload() {
+    try {
+      await api("/api/browser/install", { method: "download" });
+      toast("Chrome download page opened.");
+    } catch (e) { toast(e.message, "bad"); }
+  }
+
+  async function installChromeWithBrew() {
+    const ok = await confirmModal("Install Google Chrome?", "This runs “brew install --cask google-chrome”, which downloads Chrome from Google and puts it in your Applications folder.", "Install Chrome", "btn-primary");
+    if (!ok) return;
+    await startInstallJob("/api/browser/install", { method: "homebrew" });
+  }
+
+  async function useDefaultBrowser() {
+    const d = state.server.browser.systemDefault;
+    const name = d ? d.name : "Your default browser";
+    if (!d || !d.supported) {
+      const ok = await confirmModal(`Use ${name}?`, `${name} is not supported. Blur may show a blank page or run badly. You can change this in Settings.`, "Use it anyway");
+      if (!ok) return;
+    }
+    try {
+      await api("/api/config", { play: { browser: "system" } });
+      state.draftPlay = null;
+      await loadState();
+      await startGame();
+    } catch (e) { toast(e.message, "bad"); }
   }
 
   function openSetup() {
@@ -267,7 +326,7 @@
 
     const active = jobRunning();
     $("btnStartSetup").disabled = active || state.validating || !(state.validation && state.validation.ok);
-    $("btnStartSetup").textContent = (state.server.derived && state.server.derived.runtime && state.server.derived.runtime.blurrt) ? "REBUILD / APPLY OPTIONS" : "INSTALL BLUR-WEB";
+    $("btnStartSetup").textContent = (state.server.derived && state.server.derived.runtime && state.server.derived.runtime.blurrt) ? "Rebuild" : "Install";
 
     const summary = $("setupSummary");
     const v = state.validation;
@@ -286,7 +345,7 @@
       if (d.force) opts.push("--force");
       if (!d.installDeps) opts.push("--skip-deps");
       parts.push(`Options: ${opts.length ? opts.join(", ") : "default"}`);
-      summary.textContent = parts.join(" · ");
+      summary.textContent = parts.join("\n");
     } else {
       summary.textContent = "Fix the issues above before installing.";
     }
@@ -318,7 +377,7 @@
     else card.classList.add("bad");
 
     if (v.ok) {
-      title.textContent = v.hashMatches ? "Blur.exe found — supported retail build" : "Blur.exe found (forced / unverified)";
+      title.textContent = v.hashMatches ? "Blur.exe found, supported version" : "Blur.exe found (forced / unverified)";
     } else {
       title.textContent = "Game files need attention";
     }
@@ -418,7 +477,7 @@
         item.dataset.step = String(s.step);
         const num = document.createElement("div");
         num.className = "stage-num";
-        num.textContent = String(s.step).padStart(2, "0");
+        num.textContent = String(s.step);
         const name = document.createElement("div");
         name.className = "stage-name";
         name.textContent = s.title;
@@ -429,8 +488,10 @@
     }
 
     const job = (state.server && state.server.job) || state.job || { state: "idle" };
-    setText("progressEyebrow", job.kind === "wgsl" ? "ADD-ON" : job.kind === "shaders" ? "ADD-ON" : "BUILDING");
-    setText("progressTitle", job.kind === "wgsl" ? "BUILDING WEBGPU PACK" : job.kind === "shaders" ? "BUILDING SHADER CACHE" : "INSTALLING BLUR-WEB");
+    setText("progressTitle", { wgsl: "building webgpu pack", shaders: "building shader cache", chrome: "installing chrome" }[job.kind] || "installing");
+    const staged = !job.kind || job.kind === "setup";
+    rail.hidden = !staged;
+    document.querySelector(".progress-bar").classList.toggle("is-busy", !staged && job.state === "running");
     updateProgressStage(job.stage || null, job.state);
 
     const running = job.state === "running";
@@ -457,11 +518,11 @@
     });
     const pct = jobState === "done" ? 100 : Math.max(0, Math.min(100, ((activeStep - (jobState === "running" ? 0.5 : 0)) / 9) * 100));
     $("progressBarFill").style.width = pct + "%";
-    if (stage && stage.title) setText("progressStage", stage.title);
-    else if (jobState === "done") setText("progressStage", "Complete");
+    if (jobState === "done") setText("progressStage", "Complete");
+    else if (stage && stage.title) setText("progressStage", stage.title);
     else if (jobState === "failed") setText("progressStage", "Failed");
     else if (jobState === "canceled") setText("progressStage", "Canceled");
-    else setText("progressStage", "Starting…");
+    else setText("progressStage", "Working…");
   }
 
   function updateElapsed() {
@@ -487,8 +548,8 @@
 
     if (job.state === "done") {
       title.classList.add("ok");
-      title.textContent = "READY";
-      const lines = ["Build finished successfully."];
+      title.textContent = "Done";
+      const lines = [job.kind === "chrome" ? "Google Chrome is installed. Press Play to start Blur." : "The build finished."];
       // addon missing warnings
       const d = state.server && state.server.derived;
       if (d && job.kind === "setup") {
@@ -498,14 +559,14 @@
       body.textContent = lines.join("\n");
     } else if (job.state === "canceled") {
       title.classList.add("warn");
-      title.textContent = "STOPPED";
-      body.textContent = "Setup was stopped. Completed stages are kept. Click Retry setup to continue.";
+      title.textContent = "Stopped";
+      body.textContent = "Finished steps are kept. Retry to continue.";
     } else {
       title.classList.add("bad");
-      title.textContent = "BUILD FAILED";
+      title.textContent = job.kind === "chrome" ? "Chrome was not installed" : "Build failed";
       const tail = state.jobLogLines.slice(-8).map((x) => x.line).join("\n");
       const hint = diagnoseFailure(state.jobLogLines);
-      body.textContent = (job.error || "The setup script exited with an error.") + (hint ? "\n\nHint: " + hint : "") + (tail ? "\n\nLast lines:\n" + tail : "");
+      body.textContent = (job.error || "The command exited with an error.") + (hint ? "\n\nHint: " + hint : "") + (tail ? "\n\nLast lines:\n" + tail : "");
     }
     card.appendChild(title);
     card.appendChild(body);
@@ -514,6 +575,7 @@
 
   function diagnoseFailure(lines) {
     const text = lines.map((l) => l.line).join("\n");
+    if (state.job && state.job.kind === "chrome") return "Use the Chrome download page instead: go back, press Play and choose “Open the Chrome download page”.";
     const rules = [
       [/different build of Blur\.exe/i, "Unsupported Blur.exe build. Use the retail copy or enable Advanced → Allow unsupported version."],
       [/msvcr90\.dll.*not found|not found.*msvcr90/i, "Add msvcr90.dll or vcredist_x86.exe in Setup → Game files."],
@@ -642,19 +704,21 @@
   }
 
   async function cancelJob() {
-    const ok = await confirmModal("Stop setup?", "Stop the running setup? Completed stages are kept, and you can run Setup again to continue.", "Stop setup");
+    const ok = await confirmModal("Stop this?", "Finished steps are kept, and you can run it again to continue.", "Stop");
     if (!ok) return;
     try {
       await api("/api/job/cancel", {});
-      toast("Stopping setup…");
+      toast("Stopping…");
     } catch (e) {
       toast(e.message || "Could not stop setup.", "bad");
     }
   }
 
-  async function startAddon(kind) {
+  const startAddon = (kind) => startInstallJob("/api/job/start", { kind });
+
+  async function startInstallJob(path, body) {
     try {
-      const res = await api("/api/job/start", { kind });
+      const res = await api(path, body);
       state.server.job = res.job;
       state.jobLogLines = [];
       renderAll();
@@ -665,33 +729,31 @@
   }
 
   async function startGame() {
-    let gameWindow = null;
-    try {
-      gameWindow = window.open("", "_blank");
-      if (gameWindow) {
-        try { gameWindow.opener = null; gameWindow.document.title = "Blur"; gameWindow.document.body.textContent = "Starting Blur…"; } catch {}
-      }
-    } catch {}
     try {
       setBusy(true);
+      setText("menuLine", "Starting Blur…");
       const res = await api("/api/game/start", {});
-      const url = res.url;
-      if (gameWindow) {
-        try { gameWindow.location.href = url; } catch { window.open(url, "_blank"); }
-      } else {
-        // popup blocked
-      }
       await loadState();
-      state.server.game = res.game || state.server.game;
       renderPlaying(res.warnings || []);
       showScreen("playing");
-      toast("Game starting.");
+      if (res.opened) toast(`Blur opened in ${res.browser}.`);
+      else toast(`Could not open ${res.browser}. Copy the address into it instead.`, "bad");
     } catch (e) {
-      if (gameWindow) { try { gameWindow.close(); } catch {} }
-      toast(e.message || "Could not start the game.", "bad");
       await loadState().catch(() => {});
+      if (e.data && e.data.needsBrowser) showScreen("browser");
+      else toast(e.message || "Could not start the game.", "bad");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function openGamePage() {
+    try {
+      const res = await api("/api/game/open", {});
+      toast(`Blur opened in ${res.browser}.`);
+    } catch (e) {
+      if (e.data && e.data.needsBrowser) showScreen("browser");
+      else toast(e.message, "bad");
     }
   }
 
@@ -711,10 +773,7 @@
     const g = state.server.game || {};
     const url = g.url || "";
     setText("playingUrl", url || (g.running ? "Starting…" : "Not running"));
-    const a = $("btnOpenGame");
-    a.href = url || "#";
-    a.classList.toggle("btn-disabled", !url);
-    a.setAttribute("aria-disabled", url ? "false" : "true");
+    $("btnOpenGame").disabled = !url || !g.running;
 
     const warnWrap = $("playingWarnings");
     warnWrap.replaceChildren();
@@ -735,17 +794,18 @@
       const card = document.createElement("div");
       card.className = "result-card";
       const title = document.createElement("div");
-      title.className = "result-title " + (g.exitCode === 0 ? "ok" : "warn");
-      title.textContent = g.exitCode === 0 ? "GAME STOPPED" : "GAME EXITED";
+      const stopped = g.exitCode === 0 || g.stopped;
+      title.className = "result-title " + (stopped ? "ok" : "warn");
+      title.textContent = stopped ? "Game stopped" : "Game exited";
       const body = document.createElement("div");
       body.className = "result-body";
-      body.textContent = g.error ? g.error : `Exit code: ${g.exitCode}`;
+      body.textContent = g.error || (stopped ? "" : `Exit code: ${g.exitCode}. See Logs for details.`);
       card.appendChild(title);
       card.appendChild(body);
       result.appendChild(card);
-      setText("playingTitle", "SESSION ENDED");
+      setText("playingTitle", "game over");
     } else {
-      setText("playingTitle", g.running ? "BLUR IS RUNNING" : "READY TO PLAY");
+      setText("playingTitle", g.running ? "now playing" : "not playing");
     }
   }
 
@@ -758,9 +818,6 @@
         state.server = st;
         renderTop();
         renderPlaying();
-        if (!st.game.running && $("btnPlayAgain").hidden === false) {
-          // stopped
-        }
       } catch {}
     }, 2000);
   }
@@ -777,7 +834,40 @@
     $("settingShare").checked = !!play.share;
     $("settingPort").value = String(play.port || 8765);
     syncRendererSeg(play.renderer || "webgpu");
+    renderBrowserSetting(play.browser || "auto");
     $("settingsStatus").textContent = state.saveDirty ? "Unsaved changes." : "Settings saved locally.";
+  }
+
+  function renderBrowserSetting(choice) {
+    const b = state.server.browser;
+    const select = $("settingBrowser");
+    const def = b.systemDefault;
+    const options = [["auto", b.installed.length ? `Automatic (${b.installed[0].name})` : "Automatic"]]
+      .concat(b.installed.map((x) => [x.id, x.name]))
+      .concat([["system", def ? `System default (${def.name})` : "System default"]]);
+    if (!options.some(([id]) => id === choice)) options.push([choice, `${choice} (not installed)`]);
+    select.replaceChildren(...options.map(([id, label]) => new Option(label, id, false, id === choice)));
+    syncBrowserHelp();
+  }
+
+  function syncBrowserHelp() {
+    const b = state.server.browser;
+    const choice = $("settingBrowser").value;
+    const def = b.systemDefault;
+    let text = "";
+    let warn = true;
+    if (choice === "system" && !(def && def.supported)) {
+      text = `${def ? def.name : "Your default browser"} may not run Blur. It can show a blank page or run badly. Chrome is the safe choice.`;
+    } else if (choice !== "system" && !b.installed.length) {
+      text = "No supported browser is installed. Press Play to see how to get Chrome.";
+    } else if (choice !== "system" && choice !== "auto" && !b.installed.some((x) => x.id === choice)) {
+      text = "This browser is no longer installed. Choose another one.";
+    } else {
+      text = "Chrome, Edge, Brave and other Chromium browsers work.";
+      warn = false;
+    }
+    $("browserHelp").textContent = text;
+    $("browserHelp").classList.toggle("warn", warn);
   }
 
   function syncRendererSeg(renderer) {
@@ -798,6 +888,7 @@
     return {
       playerName: $("settingPlayerName").value.trim(),
       renderer,
+      browser: $("settingBrowser").value,
       hud: $("settingHud").checked,
       lan: $("settingLan").checked,
       share: $("settingShare").checked,
@@ -846,12 +937,13 @@
     document.body.style.cursor = busy ? "progress" : "";
   }
 
-  function confirmModal(title, body, okText) {
+  function confirmModal(title, body, okText, okClass) {
     return new Promise((resolve) => {
       const modal = $("modal");
       $("modalTitle").textContent = title;
       $("modalBody").textContent = body;
       $("modalOk").textContent = okText || "Continue";
+      $("modalOk").className = `btn ${okClass || "btn-danger"}`;
       modal.hidden = false;
       const cleanup = (val) => {
         modal.hidden = true;
@@ -878,38 +970,30 @@
     try {
       await api("/api/quit", {});
     } catch {}
-    document.body.innerHTML = "";
-    const wrap = document.createElement("div");
-    wrap.style.padding = "40px";
-    wrap.style.color = "#d7e7f5";
-    wrap.style.fontFamily = "-apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif";
     const h = document.createElement("h1");
-    h.textContent = "Launcher closed";
-    h.style.fontFamily = "Impact, Arial Narrow, Arial Black, sans-serif";
-    h.style.fontStyle = "italic";
-    h.style.letterSpacing = "0.04em";
+    h.className = "screen-title";
+    h.textContent = "launcher closed";
     const p = document.createElement("p");
+    p.className = "copy";
     p.textContent = "You can close this tab.";
-    wrap.appendChild(h);
-    wrap.appendChild(p);
-    document.body.appendChild(wrap);
+    document.querySelector(".main").replaceChildren(h, p);
+    document.querySelector(".topbar").remove();
+    document.querySelector(".footer").remove();
     try { window.close(); } catch {}
   }
 
   function wireEvents() {
     $("brandHome").addEventListener("click", () => showScreen("home"));
-    $("brandHome").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showScreen("home"); } });
+    $("hintBack").addEventListener("click", () => showScreen("home"));
+    $("hintSelect").addEventListener("click", () => activateMenu(document.querySelectorAll(".card")[state.menuIndex].dataset.action));
 
-    document.querySelectorAll(".menu-item").forEach((item) => {
-      item.addEventListener("mouseenter", () => { state.menuIndex = parseInt(item.dataset.index, 10) || 0; syncMenuSelection(); });
-      item.addEventListener("click", () => activateMenu(item.dataset.action));
+    document.querySelectorAll(".card").forEach((item, idx) => {
+      item.addEventListener("click", () => { state.menuIndex = idx; syncMenuSelection(); activateMenu(item.dataset.action); });
     });
 
-    $("btnSetupBack").addEventListener("click", () => showScreen("home"));
-    $("btnSettingsBack").addEventListener("click", () => showScreen("home"));
-    $("btnLogsBack").addEventListener("click", () => showScreen("home"));
-    $("btnProgressBack").addEventListener("click", () => showScreen("home"));
-    $("btnPlayingBack").addEventListener("click", () => showScreen("home"));
+    $("btnChromeDownload").addEventListener("click", openChromeDownload);
+    $("btnChromeBrew").addEventListener("click", installChromeWithBrew);
+    $("btnUseDefault").addEventListener("click", useDefaultBrowser);
     $("btnProgressHome").addEventListener("click", () => showScreen("home"));
     $("btnPlayingHome").addEventListener("click", () => showScreen("home"));
 
@@ -945,7 +1029,9 @@
     $("btnCancelJob").addEventListener("click", cancelJob);
     $("btnProgressRetry").addEventListener("click", () => {
       const kind = (state.job && state.job.kind) || (state.server && state.server.job && state.server.job.kind) || "setup";
-      if (kind === "setup") startSetup("setup"); else startAddon(kind);
+      if (kind === "setup") startSetup("setup");
+      else if (kind === "chrome") startInstallJob("/api/browser/install", { method: "homebrew" });
+      else startAddon(kind);
     });
     $("btnProgressPlay").addEventListener("click", () => handlePlay());
     $("btnProgressLogs").addEventListener("click", () => { state.currentLogName = (state.job && state.job.kind) || "setup"; showScreen("logs"); syncLogTabs(); refreshLog(); });
@@ -963,7 +1049,8 @@
         $("settingsStatus").textContent = "Unsaved changes.";
       });
     });
-    ["settingPlayerName","settingHud","settingLan","settingShare","settingPort"].forEach((id) => {
+    $("settingBrowser").addEventListener("change", syncBrowserHelp);
+    ["settingPlayerName","settingBrowser","settingHud","settingLan","settingShare","settingPort"].forEach((id) => {
       $(id).addEventListener("change", () => { state.saveDirty = true; $("settingsStatus").textContent = "Unsaved changes."; });
       $(id).addEventListener("input", () => { state.saveDirty = true; $("settingsStatus").textContent = "Unsaved changes."; });
     });
@@ -989,10 +1076,7 @@
 
     $("btnStopGame").addEventListener("click", stopGame);
     $("btnPlayAgain").addEventListener("click", startGame);
-    $("btnOpenGame").addEventListener("click", (e) => {
-      const g = state.server && state.server.game;
-      if (!g || !g.url) e.preventDefault();
-    });
+    $("btnOpenGame").addEventListener("click", openGamePage);
 
     document.addEventListener("keydown", (e) => {
       if ($("modal") && !$("modal").hidden) return;
@@ -1001,11 +1085,11 @@
         return;
       }
       if (state.screen === "home") {
-        const tag = (document.activeElement && document.activeElement.tagName) || "";
-        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-        if (e.key === "ArrowDown") { moveMenu(1); e.preventDefault(); }
-        if (e.key === "ArrowUp") { moveMenu(-1); e.preventDefault(); }
-        if (e.key === "Enter") { const item = document.querySelectorAll(".menu-item")[state.menuIndex]; if (item) { activateMenu(item.dataset.action); e.preventDefault(); } }
+        const el = document.activeElement;
+        const onCard = !el || el === document.body || el.classList.contains("card");
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") { moveMenu(1); e.preventDefault(); }
+        if (e.key === "ArrowLeft" || e.key === "ArrowUp") { moveMenu(-1); e.preventDefault(); }
+        if (e.key === "Enter" && !e.repeat && onCard) { $("hintSelect").click(); e.preventDefault(); }
       }
     });
   }
@@ -1022,10 +1106,11 @@
     try {
       await loadState();
     } catch (e) {
-      setText("pillStatus", "ERROR");
+      setText("pillStatus", "Launcher not responding");
       toast("Could not load launcher state.", "bad");
       return;
     }
+    if (!state.server.derived.readyToPlay) state.menuIndex = 1;
     renderAll();
     renderValidationCard();
     if (state.server.config && state.server.config.gamePath) {
