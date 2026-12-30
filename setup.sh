@@ -193,7 +193,7 @@ else
   rm -f "$CRT_OUT"
   CANDS=()
   [ -n "$CRT_ARG" ] && CANDS+=("$CRT_ARG")
-  CANDS+=("$GAME_DIR/msvcr90.dll" "$GAME_DIR/../msvcr90.dll")
+  CANDS+=("$GAME_DIR/msvcr90.dll" "$GAME_DIR/../msvcr90.dll" "$GAME_DIR/../vcredist_x86.exe")
   for c in "${CANDS[@]}"; do
     [ -f "$c" ] || continue
     case "$(basename "$c" | tr 'A-Z' 'a-z')" in

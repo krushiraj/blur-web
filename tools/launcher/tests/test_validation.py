@@ -75,6 +75,16 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(res["effectivePath"], str(crt.resolve()))
         self.assertEqual(res["source"], "game-dir")
 
+    def test_validate_extracted_zip_layout(self):
+        game, exe = self._make_game()
+        redist = game.parent / "vcredist_x86.exe"
+        redist.write_bytes(b"exe")
+        v = config.validate_game(str(game), force=True)
+        self.assertTrue(v["ok"])
+        self.assertEqual(v["crt"]["effectivePath"], str(redist.resolve()))
+        self.assertEqual(v["crt"]["source"], "parent")
+        self.assertEqual(v["crt"]["kind"], "redist")
+
     def test_crt_accepts_vcredist_exe(self):
         game, _ = self._make_game()
         redist = game / "vcredist_x86.exe"

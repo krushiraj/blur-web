@@ -176,12 +176,21 @@ def load_config():
 
 def auto_detect_game(root=None):
     root = Path(root) if root is not None else ROOT
+    skip = {"port", "tools", "docs", "re", "third_party"}
     try:
         entries = sorted(root.iterdir(), key=lambda p: p.name.lower())
     except OSError:
         return None
-    dirs = [root] + [p for p in entries if p.is_dir() and not p.name.startswith(".")]
-    for d in dirs:
+    top = [root] + [p for p in entries if p.is_dir() and not p.name.startswith(".")]
+    search_dirs = list(top)
+    for d in top[1:]:
+        if d.name.lower() in skip:
+            continue
+        try:
+            search_dirs.extend(p for p in sorted(d.iterdir(), key=lambda p: p.name.lower()) if p.is_dir() and not p.name.startswith("."))
+        except OSError:
+            continue
+    for d in search_dirs:
         try:
             for child in sorted(d.iterdir(), key=lambda p: p.name.lower()):
                 if child.is_file() and child.name.lower() == "blur.exe":
@@ -376,7 +385,11 @@ def resolve_crt(game_dir, crt_arg=None, force=False):
             return result
         # if explicit user dll was wrong version and not forced, fall through to autodetect with warning
 
-    for candidate, source in ((game_dir / "msvcr90.dll", "game-dir"), (game_dir.parent / "msvcr90.dll", "parent")):
+    for candidate, source in (
+        (game_dir / "msvcr90.dll", "game-dir"),
+        (game_dir.parent / "msvcr90.dll", "parent"),
+        (game_dir.parent / "vcredist_x86.exe", "parent"),
+    ):
         if candidate.exists() and candidate.is_file() and consider(candidate, source):
             return result
 
@@ -506,7 +519,7 @@ def derive_state(cfg, job_state=None, game_state=None, config_recovered=False):
     )
 
     if not cfg_game:
-        warnings.append("Put your Blur folder next to the launcher (repo root) to auto-pick it, or choose it in Setup.")
+        warnings.append("Unzip your Blur game ZIP next to the launcher (repo root) to auto-pick it, or choose it in Setup.")
     if not linked_exe:
         warnings.append("Setup has not linked the game files yet.")
     if rt["mode"] == "interp":

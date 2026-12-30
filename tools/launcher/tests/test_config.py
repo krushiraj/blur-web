@@ -36,12 +36,20 @@ class ConfigTests(unittest.TestCase):
         (root / "blur.exe").write_bytes(b"x")
         self.assertEqual(config.auto_detect_game(root), str(root.resolve()))
 
+    def test_auto_detect_game_from_extracted_zip_folder(self):
+        root = Path(self.tmp.name) / "repo"
+        game = root / "Blur_Win_EN_Full-Rip" / "BLUR"
+        game.mkdir(parents=True)
+        (game / "Blur.exe").write_bytes(b"x")
+        (game.parent / "vcredist_x86.exe").write_bytes(b"y")
+        self.assertEqual(config.auto_detect_game(root), str(game.resolve()))
+
     def test_auto_detect_ignores_deep_and_hidden_dirs(self):
         root = Path(self.tmp.name) / "repo"
         (root / ".hidden").mkdir(parents=True)
         (root / ".hidden" / "Blur.exe").write_bytes(b"x")
-        (root / "a" / "b").mkdir(parents=True)
-        (root / "a" / "b" / "Blur.exe").write_bytes(b"x")
+        (root / "a" / "b" / "c").mkdir(parents=True)
+        (root / "a" / "b" / "c" / "Blur.exe").write_bytes(b"x")
         self.assertIsNone(config.auto_detect_game(root))
 
     def test_load_config_prefills_auto_detected_game(self):

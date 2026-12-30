@@ -311,7 +311,7 @@
     const v = state.validation;
     if (!v) {
       title.textContent = "No game selected yet";
-      body.textContent = `Put your Blur folder next to Blur Launcher.app (${state.server.repoRoot}) to pick it automatically, or click Browse… to choose it.`;
+      body.textContent = `Unzip your Blur game ZIP next to Blur Launcher.app (${state.server.repoRoot}) to pick it automatically, or click Browse… to choose it.`;
       return;
     }
     if (v.ok) card.classList.add("ok");
