@@ -17,6 +17,7 @@ from urllib.parse import parse_qs, urlparse
 
 from config import (
     ROOT,
+    auto_detect_game,
     config_dir,
     default_player_name,
     derive_state,
@@ -127,6 +128,10 @@ class LauncherState:
 
     def get_cfg(self):
         with self.lock:
+            if not self.cfg.get("gamePath"):
+                detected = auto_detect_game()
+                if detected:
+                    self.cfg["gamePath"] = detected
             return json.loads(json.dumps(self.cfg))
 
     def update_cfg(self, patch):
