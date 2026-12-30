@@ -67,6 +67,35 @@ struct VO { @builtin(position) pos: vec4<f32>, @location(0) t0: vec4<f32> }
   let q = vec4<f32>(p.x / vp.x * 2.0 - 1.0, 1.0 - p.y / vp.y * 2.0, p.z, 1.0);
   o.pos = vec4<f32>(q.xy + hp.xy * q.w, q.zw); o.t0 = t; return o; }
 `;
+const BINK_YUV_KEYS = { '4efbcd5f80c2e62c_564': 3, '376d27771641ac0a_652': 4 };
+const BINK_YUV_WGSL = (planes) => `
+struct cb4_struct { member: array<vec4<f32>, 5>, }
+@group(1) @binding(16) var t0_: texture_2d<f32>;
+@group(1) @binding(32) var s0_: sampler;
+@group(1) @binding(17) var t1_: texture_2d<f32>;
+@group(1) @binding(33) var s1_: sampler;
+@group(1) @binding(18) var t2_: texture_2d<f32>;
+@group(1) @binding(34) var s2_: sampler;
+${planes === 4 ? '@group(1) @binding(19) var t3_: texture_2d<f32>;\n@group(1) @binding(35) var s3_: sampler;\n' : ''}@group(1) @binding(0) var<uniform> cb0_0_: cb4_struct;
+fn apass(f: f32, a: f32, r: f32) -> bool {
+  if f < 1.5 { return false; }
+  if f < 2.5 { return a < r; }
+  if f < 3.5 { return a == r; }
+  if f < 4.5 { return a <= r; }
+  if f < 5.5 { return a > r; }
+  if f < 6.5 { return a != r; }
+  if f < 7.5 { return a >= r; }
+  return true;
+}
+@fragment fn main(@location(0) i0_: vec4<f32>) -> @location(0) vec4<f32> {
+  let uv = i0_.xy;
+  let c = vec4<f32>(textureSample(t0_, s0_, uv).x, textureSample(t1_, s1_, uv).x, textureSample(t2_, s2_, uv).x, cb0_0_.member[3u].x);
+  var o = vec4<f32>(dot(cb0_0_.member[0u], c), dot(cb0_0_.member[1u], c), dot(cb0_0_.member[2u], c), ${planes === 4 ? 'textureSample(t3_, s3_, uv).x * cb0_0_.member[3u].w' : 'cb0_0_.member[3u].w'});
+  let ap = cb0_0_.member[4u];
+  if ap.x > 0.5 && !apass(ap.x, o.w, ap.y) { discard; }
+  return o;
+}
+`;
 
 class D3D9GpuRenderer {
   constructor(canvas, log) {
@@ -304,16 +333,35 @@ class D3D9GpuRenderer {
     this.vdecls.set(id, { id, elems, locs, hasPT });
   }
   bindShader(id, stage, lo, hi, clen) {
-    const key = (BigInt(hi) << 32n | BigInt(lo)).toString(16).padStart(16, '0') + '_' + clen, rec = this.recFor(key);
+    const key = (BigInt(hi) << 32n | BigInt(lo)).toString(16).padStart(16, '0') + '_' + clen;
+    let rec = this.recFor(key);
+    if (!rec && BINK_YUV_KEYS[key]) rec = this.binkYuvRec(BINK_YUV_KEYS[key]);
     if (!rec) { this.warn('nopack' + key, `shader ${key} not in the WGSL pack`); return; }
     this.shaders.set(id, rec); this.stats.shaders++;
   }
   shaderRef(id, stage, lo, hi, clen) { this.bindShader(id, stage, lo, hi, clen); }
   shaderCreate(ab, p, len, u) {
-    const id = u(0), stage = u(1);
-    const key = this.bodyKeyFor(new Uint8Array(ab, p + 24, len - 25));
-    if (!key) { this.warn('nobody' + id, `shader #${id}: GLSL body not found in shaders.bin (no bytecode key)`); return; }
-    const [lo, hi, cl] = key.split('_').map(Number); this.bindShader(id, stage, lo, hi, cl);
+    const id = u(0), stage = u(1), body = new Uint8Array(ab, p + 24, len - 25);
+    const key = this.bodyKeyFor(body);
+    if (key && this.recFor(BWGP.warmKey(key))) { const [lo, hi, cl] = key.split('_').map(Number); this.bindShader(id, stage, lo, hi, cl); return; }
+    // Bink's YUV shaders are created live from game-embedded bytecode and may be absent from the offline WGSL pack.
+    const rec = stage === 1 && this.binkYuvFor(body, u(3), u(4), u(5));
+    if (!rec) { this.warn('nobody' + id, `shader #${id}: GLSL body not found in shaders.bin (no bytecode key)`); return; }
+    this.shaders.set(id, rec); this.stats.shaders++;
+  }
+  binkYuvFor(body, nin, nout, nsamp) {
+    if (nin !== 1 || nout !== 0 || (nsamp !== 3 && nsamp !== 4)) return null;
+    const glsl = this.decStr(body.subarray(4 * (nin + nout + nsamp)));
+    if (!glsl.includes('cb4_struct') || !glsl.includes('SPIRV_Cross_Combinedt0s0') || !glsl.includes('dot(cb0_0._m0[0u]')) return null;
+    return this.binkYuvRec(nsamp);
+  }
+  binkYuvRec(planes) {
+    const recs = this.binkRecs || (this.binkRecs = {});
+    if (recs[planes]) return recs[planes];
+    const texTypes = { 0: '2d', 1: '2d', 2: '2d' };
+    if (planes === 4) texTypes[3] = '2d';
+    return recs[planes] = { stage: 'ps', cbVec: 4, inMask: 1, outMask: 1, texMask: (1 << planes) - 1, texTypes, flags: 0,
+      wgsl: BINK_YUV_WGSL(planes), key: 'bink-yuv' + planes, pid: this.uid++, module: null, regs: Object.keys(texTypes).map(Number) };
   }
   // ---- samplers / views / bind groups ------------------------------------------------------------------------------------------------------------------
   samplerFor(s, tx) {
